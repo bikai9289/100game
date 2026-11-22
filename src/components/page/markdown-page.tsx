@@ -27,7 +27,7 @@ export function MarkdownPage({ page }: { page: PageDoc }) {
         <CardContent>
           <Markdown
             content={content}
-            className="prose prose-neutral dark:prose-invert max-w-none"
+            className="prose prose-invert max-w-none prose-headings:font-serif prose-headings:text-foreground prose-p:text-muted-foreground prose-strong:text-foreground prose-a:text-primary"
           />
         </CardContent>
       </Card>

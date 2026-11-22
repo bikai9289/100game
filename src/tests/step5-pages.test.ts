@@ -36,7 +36,7 @@ describe('step5 internal pages', () => {
     assert.doesNotMatch(homepage, /for study or SEO/);
     assert.match(
       moreChallenges,
-      /Browse the full list of accepted answers and aliases\./
+      /Browse the full list of accepted famous women answers and aliases\./
     );
   });
 
@@ -58,7 +58,7 @@ describe('step5 internal pages', () => {
     const men = readFileSync('src/routes/(pages)/men/index.tsx', 'utf8');
     const answers = readFileSync('src/routes/(pages)/answers.tsx', 'utf8');
 
-    assert.match(challenge, /Daily Challenge: Name 100 Women/);
+    assert.match(challenge, /Daily Challenge|UTC Daily Challenge/i);
     assert.match(challenge, /gameJsonLd/);
     assert.match(readFileSync('src/lib/game-schema.ts', 'utf8'), /FAQPage/);
     assert.match(categories, /Name 100 Women by Category/);

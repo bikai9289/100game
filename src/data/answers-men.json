@@ -1085,13 +1085,6 @@
     "hint": "Athlete or sports figure"
   },
   {
-    "id": "simone-manuel",
-    "name": "Simone Manuel",
-    "aliases": [],
-    "category": "athletes",
-    "hint": "Athlete or sports figure"
-  },
-  {
     "id": "bo-jackson",
     "name": "Bo Jackson",
     "aliases": [],
@@ -2151,13 +2144,6 @@
   {
     "id": "andy-warhol",
     "name": "Andy Warhol",
-    "aliases": [],
-    "category": "historical",
-    "hint": "Historical, literary, royal, or cultural figure"
-  },
-  {
-    "id": "frida-kahlo",
-    "name": "Frida Kahlo",
     "aliases": [],
     "category": "historical",
     "hint": "Historical, literary, royal, or cultural figure"
@@ -3227,13 +3213,6 @@
     "hint": "Activist, reformer, writer, or public intellectual"
   },
   {
-    "id": "greta-thunberg",
-    "name": "Greta Thunberg",
-    "aliases": [],
-    "category": "activists",
-    "hint": "Activist, reformer, writer, or public intellectual"
-  },
-  {
     "id": "david-attenborough",
     "name": "David Attenborough",
     "aliases": [],
@@ -3250,13 +3229,6 @@
   {
     "id": "paul-watson",
     "name": "Paul Watson",
-    "aliases": [],
-    "category": "activists",
-    "hint": "Activist, reformer, writer, or public intellectual"
-  },
-  {
-    "id": "wangari-maathai",
-    "name": "Wangari Maathai",
     "aliases": [],
     "category": "activists",
     "hint": "Activist, reformer, writer, or public intellectual"

@@ -11,18 +11,18 @@ describe('game homepage source', () => {
     const homepage = readFileSync('src/components/blocks/homepage.tsx', 'utf8');
 
     assert.match(homepage, /Name100Game/);
-    assert.match(homepage, /Name 100 Women Challenge/);
-    assert.match(homepage, /How to Play/);
-    assert.match(homepage, /Tips and Strategies to Reach 100/);
-    assert.match(homepage, /FAQ/);
+    assert.match(homepage, /Name 100 Women/i);
+    assert.match(homepage, /How to play/i);
+    assert.match(homepage, /Tips &amp; categories to reach 100/i);
+    assert.match(homepage, /Frequently asked questions/i);
   });
 
   it('uses game-specific metadata on the home route', () => {
     const route = readFileSync('src/routes/index.tsx', 'utf8');
 
-    assert.match(route, /Name 100 Women Challenge/);
-    assert.match(route, /Free 12-Minute Game/);
-    assert.match(route, /name 100 famous women/);
+    assert.match(route, /Name 100 Women/);
+    assert.match(route, /Free Game/);
+    assert.match(route, /name 100 famous women/i);
   });
 
   it('submits the controlled input and persists browser progress', () => {
@@ -141,34 +141,28 @@ describe('game homepage source', () => {
     );
     const shareButton = renderedGame.slice(
       shareButtonIndex,
-      shareButtonIndex + 240
+      shareButtonIndex + 500
     );
 
     assert.ok(shareButtonIndex >= 0);
-    assert.match(shareButton, /<IconShare \/>\s*Share/);
+    assert.match(shareButton, /<IconShare[\s\S]*?Share/);
     assert.doesNotMatch(shareButton, /size="icon"/);
   });
 
-  it('keeps the score on one line beside the labeled share button', () => {
+  it('keeps the score counter and timer visible in the bottom HUD', () => {
     const game = readFileSync('src/components/game/name100-game.tsx', 'utf8');
     const renderedGame = getRenderedGame(game);
 
-    assert.match(renderedGame, /grid-cols-2/);
-    assert.match(
-      renderedGame,
-      /min-\[520px\]:grid-cols-\[auto_auto_auto_auto_auto\]/
-    );
-    assert.match(
-      renderedGame,
-      /font-mono[^"']*whitespace-nowrap[^"']*text-primary/
-    );
+    assert.match(renderedGame, /TO GO/);
+    assert.match(renderedGame, /TIME REMAINING/);
+    assert.match(renderedGame, /tabular-nums/);
   });
 
   it('keeps comments and leaderboard visible before a round is completed', () => {
     const game = readFileSync('src/components/game/name100-game.tsx', 'utf8');
     const renderedGame = getRenderedGame(game);
     const communityIndex = renderedGame.indexOf('Community Wall');
-    const answersIndex = renderedGame.indexOf('answerSlots.map');
+    const answersIndex = renderedGame.indexOf('displayedAnswers.map');
 
     assert.doesNotMatch(renderedGame, /Player notes/);
     assert.ok(communityIndex >= 0);
@@ -196,8 +190,12 @@ describe('game homepage source', () => {
 
   it('shows the final score before the answer grid on small screens', () => {
     const game = readFileSync('src/components/game/name100-game.tsx', 'utf8');
+    const renderedGame = getRenderedGame(game);
 
-    assert.match(game, /order-3[^"']*lg:order-none[\s\S]*answerSlots\.map/);
+    assert.ok(
+      renderedGame.indexOf('getResultTitle(resultState)') <
+        renderedGame.indexOf('displayedAnswers.map')
+    );
     assert.match(game, /getResultTitle\(resultState\)[\s\S]*targetScore/);
   });
 
@@ -205,7 +203,7 @@ describe('game homepage source', () => {
     const game = readFileSync('src/components/game/name100-game.tsx', 'utf8');
 
     assert.match(game, /lastRejectedGuess/);
-    assert.match(game, /Report a missing answer/);
+    assert.match(game, /Report missing answer/i);
     assert.match(game, /submitMissingAnswer/);
     assert.match(game, /fetch\('\/api\/game\/feedback'/);
     assert.match(game, /value=\{lastRejectedGuess\}/);
@@ -216,7 +214,7 @@ describe('game homepage source', () => {
     const game = readFileSync('src/components/game/name100-game.tsx', 'utf8');
     const renderedGame = getRenderedGame(game);
     const resultIndex = renderedGame.indexOf('getResultTitle(resultState)');
-    const answersIndex = renderedGame.indexOf('answerSlots.map');
+    const answersIndex = renderedGame.indexOf('displayedAnswers.map');
     const shareScoreIndex = renderedGame.indexOf('Share score');
     const shareScoreButton = renderedGame.slice(
       Math.max(0, shareScoreIndex - 260),
@@ -226,7 +224,6 @@ describe('game homepage source', () => {
     assert.ok(resultIndex >= 0);
     assert.ok(answersIndex >= 0);
     assert.ok(resultIndex < answersIndex);
-    assert.match(game, /order-3[^"']*lg:order-none[\s\S]*answerSlots\.map/);
     assert.match(game, /getResultTitle\(resultState\)[\s\S]*targetScore/);
     assert.match(shareScoreButton, /shareGame\('score'\)/);
   });
@@ -246,11 +243,11 @@ describe('game homepage source', () => {
     assert.match(game, /Restart and lose your/);
   });
 
-  it('shows readable category labels in answered slots', () => {
+  it('shows readable category labels in answered cards', () => {
     const game = readFileSync('src/components/game/name100-game.tsx', 'utf8');
     const renderedGame = getRenderedGame(game);
     const answerGrid = renderedGame.slice(
-      renderedGame.indexOf('answerSlots.map')
+      renderedGame.indexOf('displayedAnswers.map')
     );
 
     assert.match(game, /getCategoryLabel/);
@@ -262,7 +259,7 @@ describe('game homepage source', () => {
 
     assert.match(game, /const \[lastRejectedGuess/);
     assert.match(game, /setLastRejectedGuess\(guess\)/);
-    assert.match(game, /Report a missing answer/);
+    assert.match(game, /Report missing answer/i);
     assert.match(game, /submitMissingAnswer/);
     assert.match(game, /missingAnswerStatus/);
     assert.match(game, /value=\{lastRejectedGuess\}/);

@@ -69,29 +69,21 @@ export const Route = createFileRoute('/(pages)/men/')({
 function MenPage() {
   return (
     <div className="flex flex-col">
-      <section className="border-b bg-background">
-        <Container className="px-4 pb-8 pt-6 sm:pb-12 sm:pt-10">
-          <div className="mx-auto max-w-4xl text-center">
-            <h1 className="text-balance text-4xl font-bold tracking-normal sm:text-5xl lg:text-6xl">
-              Name 100 Men Challenge
-            </h1>
-            <p className="mx-auto mt-3 max-w-2xl text-base text-muted-foreground sm:text-lg">
-              Can you name 100 famous men in 12 minutes? Scientists, athletes,
-              leaders, and artists all count.
-            </p>
-          </div>
-          <div className="mt-5 sm:mt-8">
-            <Name100Game
-              answers={menAnswers}
-              gameId="men"
-              storageKey="name100:men:v1"
-              storageCookie="name100_men_v1"
-              ariaLabel="Name 100 Men game"
-              placeholder="Type a famous man's name..."
-              emptyTagsText="Correct men's challenge answers will appear here."
-              missText="Not in the men's answer list yet. Try another famous man."
-            />
-          </div>
+      <section className="border-b border-border/70 pb-12 pt-2">
+        <Container className="px-[18px]">
+          <h1 className="sr-only">
+            Name 100 Men – Can You Name 100 Famous Men?
+          </h1>
+          <Name100Game
+            answers={menAnswers}
+            gameId="men"
+            storageKey="name100:men:v1"
+            storageCookie="name100_men_v1"
+            ariaLabel="Name 100 Men game"
+            placeholder="Start typing a man's name..."
+            emptyTagsText="Correct men's challenge answers will appear here."
+            missText="Not in the men's answer list yet. Try another famous man."
+          />
         </Container>
       </section>
 

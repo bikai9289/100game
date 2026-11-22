@@ -104,7 +104,12 @@ export function TimerTool() {
         <Button type="button" variant="outline" size="lg" onClick={reset}>
           Reset
         </Button>
-        <Button variant="secondary" size="lg" render={<Link to="/" />}>
+        <Button
+          variant="secondary"
+          size="lg"
+          nativeButton={false}
+          render={<Link to="/" />}
+        >
           Use this timer for the main game
         </Button>
       </div>

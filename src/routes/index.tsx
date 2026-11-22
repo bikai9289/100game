@@ -6,9 +6,9 @@ import { seo } from '@/lib/seo';
 import { getCanonicalUrl } from '@/lib/urls';
 import { createFileRoute } from '@tanstack/react-router';
 
-const title = 'Name 100 Women Challenge - Free 12-Minute Game';
+const title = 'Name 100 Women – Can You Name 100 Famous Women? Free Game';
 const description =
-  'Play the free Name 100 Women Challenge online. 12 minutes to name 100 famous women - actresses, scientists, athletes, musicians. How many can you get?';
+  'Play Name 100 Women online for free. Can you name 100 famous women in 12 minutes? Test your knowledge across actresses, musicians, athletes, scientists, and more.';
 
 export const Route = createFileRoute('/')({
   head: () => {

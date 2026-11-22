@@ -1,13 +1,16 @@
 import { MoreChallenges } from '@/components/blocks/more-challenges';
 import Container from '@/components/layout/container';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import type { Answer } from '@/lib/gameEngine';
 import {
   categoryMeta,
   categoryOrder,
   type CategorySlug,
 } from '@/lib/name100-data';
+import { IconSearch } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
+import { useMemo, useState } from 'react';
 
 export function AnswersListPage({
   answers,
@@ -16,84 +19,139 @@ export function AnswersListPage({
   answers: Answer[];
   variant: 'women' | 'men';
 }) {
-  const groupedAnswers = categoryOrder.map((slug) => ({
-    slug,
-    meta: categoryMeta[slug],
-    answers: answers
-      .filter((answer) => answer.category === slug)
-      .toSorted((a, b) => a.name.localeCompare(b.name)),
-  }));
+  const [query, setQuery] = useState('');
   const isWomen = variant === 'women';
   const playTo = isWomen ? '/' : '/men';
   const playLabel = isWomen
     ? 'Name 100 Women Challenge'
     : 'Name 100 Men Challenge';
 
+  const normalizedQuery = query.trim().toLowerCase();
+
+  const groupedAnswers = useMemo(
+    () =>
+      categoryOrder.map((slug) => {
+        const title = getCategoryHeading(slug, isWomen);
+        const shortTitle = getCategoryShortHeading(slug, isWomen);
+        const items = answers
+          .filter((answer) => answer.category === slug)
+          .filter((answer) => {
+            if (!normalizedQuery) return true;
+            return (
+              answer.name.toLowerCase().includes(normalizedQuery) ||
+              answer.aliases.some((a) =>
+                a.toLowerCase().includes(normalizedQuery)
+              ) ||
+              title.toLowerCase().includes(normalizedQuery)
+            );
+          })
+          .sort((a, b) => a.name.localeCompare(b.name));
+        return {
+          slug,
+          title,
+          shortTitle,
+          meta: categoryMeta[slug],
+          answers: items,
+        };
+      }),
+    [answers, isWomen, normalizedQuery]
+  );
+
+  const totalShown = groupedAnswers.reduce(
+    (sum, group) => sum + group.answers.length,
+    0
+  );
+
   return (
     <div className="flex flex-col">
-      <section className="border-b">
+      <section className="border-b border-border/70">
         <Container className="px-4 py-12">
           <div className="mx-auto max-w-3xl text-center">
             <Badge variant="destructive">Spoiler warning</Badge>
-            <h1 className="mt-4 text-balance text-4xl font-bold tracking-normal sm:text-5xl">
+            <h1 className="mt-4 text-balance font-serif text-4xl font-normal tracking-tight sm:text-5xl">
               {isWomen ? '100 Famous Women List' : '100 Famous Men List'}
             </h1>
-            <p className="mt-4 text-lg text-muted-foreground">
+            <p className="mt-4 text-base leading-7 text-muted-foreground sm:text-lg">
               Play first, then come back. This page lists the accepted answers
               and aliases for the {playLabel}. Use it as a study list, not as
               the first thing you open.
             </p>
-            <p className="mt-6">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Link
                 to={playTo}
-                className="inline-flex rounded-full bg-primary px-5 py-2 text-sm font-bold text-primary-foreground"
+                className="inline-flex rounded-full bg-primary px-6 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-primary-foreground transition hover:brightness-110"
               >
                 Play now
               </Link>
-            </p>
+            </div>
+
+            <div className="relative mx-auto mt-7 max-w-md">
+              <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={`Search ${answers.length} accepted names or aliases...`}
+                aria-label="Search accepted answers"
+                className="h-11 rounded-full border-border bg-card pl-10 pr-4 text-sm"
+              />
+            </div>
+            {normalizedQuery ? (
+              <p className="mt-2 font-mono text-xs text-muted-foreground">
+                Showing {totalShown} matching{' '}
+                {totalShown === 1 ? 'entry' : 'entries'}
+              </p>
+            ) : null}
           </div>
 
           <nav
             aria-label="Answer categories"
-            className="mx-auto mt-8 flex max-w-4xl flex-wrap justify-center gap-2"
+            className="mx-auto mt-7 flex max-w-4xl flex-wrap justify-center gap-2"
           >
             {groupedAnswers.map((group) => (
               <a
                 key={group.slug}
                 href={`#${group.slug}`}
-                className="rounded-full border px-3 py-1 text-sm font-semibold text-muted-foreground transition hover:border-primary hover:text-primary"
+                className="rounded-full border border-border bg-card/70 px-3.5 py-1 font-mono text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground transition hover:border-primary hover:text-primary"
               >
-                {group.meta.shortTitle}
+                {group.shortTitle} ({group.answers.length})
               </a>
             ))}
           </nav>
         </Container>
       </section>
 
-      <section className="border-b bg-muted/30">
-        <Container className="px-4 py-10">
-          <div className="mx-auto max-w-5xl space-y-10">
-            {groupedAnswers.map((group) => (
-              <CategoryAnswers
-                key={group.slug}
-                slug={group.slug}
-                title={group.meta.title}
-                intro={
-                  isWomen
-                    ? group.meta.listIntro
-                    : menListIntro(group.slug, group.meta.listIntro)
-                }
-                answers={group.answers}
-              />
-            ))}
+      <section className="border-b border-border/70 bg-card/20">
+        <Container className="px-4 py-12">
+          <div className="mx-auto max-w-[1180px] space-y-12">
+            {groupedAnswers
+              .filter((group) => !normalizedQuery || group.answers.length > 0)
+              .map((group) => (
+                <CategoryAnswers
+                  key={group.slug}
+                  slug={group.slug}
+                  title={group.title}
+                  intro={
+                    isWomen
+                      ? group.meta.listIntro
+                      : menListIntro(group.slug, group.meta.listIntro)
+                  }
+                  answers={group.answers}
+                />
+              ))}
+            {normalizedQuery && totalShown === 0 ? (
+              <p className="py-12 text-center text-muted-foreground">
+                No names matched &ldquo;{query}&rdquo;. Try another spelling.
+              </p>
+            ) : null}
           </div>
         </Container>
       </section>
 
-      <section className="border-b">
+      <section className="border-b border-border/70">
         <Container className="px-4 py-12">
           <article className="mx-auto max-w-3xl space-y-5 text-base leading-7 text-muted-foreground">
-            <h2 className="text-3xl font-bold tracking-normal text-foreground">
+            <h2 className="font-serif text-3xl font-normal tracking-tight text-foreground">
               How to Use the Answer List
             </h2>
             <p>
@@ -154,32 +212,57 @@ function CategoryAnswers({
   answers: Answer[];
 }) {
   return (
-    <section id={slug}>
-      <h2 className="text-2xl font-bold tracking-normal">{title}</h2>
-      <p className="mt-2 text-sm leading-6 text-muted-foreground">{intro}</p>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {answers.length} accepted answers in this category.
+    <section id={slug} className="scroll-mt-20">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-serif text-2xl font-normal tracking-tight text-foreground sm:text-3xl">
+          {title}
+        </h2>
+        <span className="font-mono text-xs uppercase tracking-[0.14em] text-primary">
+          {answers.length} accepted answers
+        </span>
+      </div>
+      <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
+        {intro}
       </p>
-      <div className="mt-4 grid gap-3">
-        {answers.map((answer) => (
-          <article key={answer.name} className="rounded-lg border bg-card p-4">
-            <h3 className="text-lg font-semibold">{answer.name}</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Aliases:{' '}
-              {answer.aliases
-                .filter((alias) => alias !== answer.name)
-                .join(', ') || '—'}
-            </p>
-            {answer.hint ? (
-              <p className="mt-1 text-sm text-muted-foreground">
-                Hint: {answer.hint}
-              </p>
-            ) : null}
-          </article>
-        ))}
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {answers.map((answer) => {
+          const aliases = answer.aliases.filter(
+            (alias) => alias !== answer.name
+          );
+          return (
+            <article
+              key={answer.id}
+              className="rounded-xl border border-border bg-card/85 p-4 transition hover:border-primary/40"
+            >
+              <h3 className="font-serif text-base font-medium text-foreground">
+                {answer.name}
+              </h3>
+              {aliases.length > 0 ? (
+                <p className="mt-1 font-mono text-[0.7rem] text-primary/90">
+                  Aliases: {aliases.join(', ')}
+                </p>
+              ) : null}
+              {answer.hint ? (
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                  {answer.hint}
+                </p>
+              ) : null}
+            </article>
+          );
+        })}
       </div>
     </section>
   );
+}
+
+function getCategoryHeading(slug: CategorySlug, isWomen: boolean) {
+  if (!isWomen && slug === 'actresses') return 'Actors';
+  return categoryMeta[slug].title;
+}
+
+function getCategoryShortHeading(slug: CategorySlug, isWomen: boolean) {
+  if (!isWomen && slug === 'actresses') return 'Actors';
+  return categoryMeta[slug].shortTitle;
 }
 
 function menListIntro(slug: CategorySlug, womenIntro: string) {

@@ -18,7 +18,7 @@ export const Route = createFileRoute('/(pages)/contact')({
 
 function ContactPage() {
   return (
-    <main className="border-b">
+    <section className="border-b">
       <Container className="px-4 py-12 sm:py-16">
         <div className="mx-auto max-w-2xl">
           <h1 className="text-4xl font-bold tracking-normal">
@@ -52,6 +52,6 @@ function ContactPage() {
           </a>
         </div>
       </Container>
-    </main>
+    </section>
   );
 }

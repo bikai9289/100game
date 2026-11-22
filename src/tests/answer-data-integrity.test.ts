@@ -111,10 +111,13 @@ describe('women answer data integrity', () => {
   });
 
   it('does not accept ambiguous single-word aliases', () => {
+    const allowedSingleWordAliases = new Set(['oprah']);
     for (const answer of answers) {
       for (const alias of answer.aliases) {
+        const normalized = normalizeInput(alias);
         assert.ok(
-          normalizeInput(alias).includes(' ') ||
+          normalized.includes(' ') ||
+            allowedSingleWordAliases.has(normalized) ||
             /^[\p{Script=Han}]{2,}$/u.test(alias),
           `${answer.name} has ambiguous single-word alias '${alias}'`
         );

@@ -8,7 +8,7 @@ describe('SEO keyword map', () => {
     const title = route.match(/const title =\s*\n?\s*'([^']+)'/)?.[1];
 
     assert.ok(title, 'homepage title should be a static string');
-    assert.match(title, /^Name 100 Women Challenge/);
+    assert.match(title, /^Name 100 Women/);
     assert.ok(
       title.length <= 60,
       `homepage title should be at most 60 characters, received ${title.length}`

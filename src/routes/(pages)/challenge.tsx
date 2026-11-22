@@ -58,43 +58,41 @@ function ChallengePage() {
 
   return (
     <div className="flex flex-col">
-      <section className="border-b">
-        <Container className="px-4 py-10">
-          <div className="mx-auto max-w-4xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-              UTC daily challenge: {today}
-            </p>
-            <h1 className="mt-3 text-balance text-4xl font-bold tracking-normal sm:text-5xl">
-              Daily Challenge: Name 100 Women
-            </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-              Everyone gets the same three categories for this UTC day. Name 30
-              famous women before the timer runs out, then compare your score.
-            </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
+      <section className="border-b border-border/70 pb-12 pt-4">
+        <Container className="px-[18px]">
+          <div className="mx-auto mb-2 flex max-w-[1180px] flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card/70 px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+                UTC Daily Challenge: {today}
+              </h1>
+              <span className="text-muted-foreground/40">·</span>
               {categories.map((slug) => (
-                <Badge key={slug} variant="secondary" className="capitalize">
+                <Badge
+                  key={slug}
+                  variant="secondary"
+                  className="rounded-full border border-border bg-background/80 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-foreground"
+                >
                   {categoryMeta[slug].shortTitle}
                 </Badge>
               ))}
             </div>
-            <DailyResetCountdown />
+            <div className="[&>p]:mt-0 [&>p]:font-mono [&>p]:text-xs [&>p]:text-muted-foreground">
+              <DailyResetCountdown />
+            </div>
           </div>
-          <div className="mt-8">
-            <Name100Game
-              answers={answers}
-              gameId={`daily:${today}`}
-              targetScore={30}
-              durationSeconds={300}
-              storageKey={`name100:daily:${today}`}
-              storageCookie={`name100_daily_${today.replaceAll('-', '_')}`}
-              ariaLabel="Name 100 Women daily challenge"
-              placeholder="Type a name from today's categories..."
-              emptyTagsText="Correct daily answers will appear here."
-              missText="Not in today's category-limited answer list. Try another name."
-              categoryContext={categories}
-            />
-          </div>
+          <Name100Game
+            answers={answers}
+            gameId={`daily:${today}`}
+            targetScore={30}
+            durationSeconds={300}
+            storageKey={`name100:daily:${today}`}
+            storageCookie={`name100_daily_${today.replaceAll('-', '_')}`}
+            ariaLabel="Name 100 Women daily challenge"
+            placeholder="Type a famous woman's name..."
+            emptyTagsText="Correct daily answers will appear here."
+            missText="Not in today's category-limited answer list. Try another name."
+            categoryContext={categories}
+          />
         </Container>
       </section>
 

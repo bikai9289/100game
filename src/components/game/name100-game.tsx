@@ -38,26 +38,36 @@ import { cn } from '@/lib/utils';
 import { saveScoreCard } from '@/lib/score-card';
 import { categoryMeta, type CategorySlug } from '@/lib/name100-data';
 import {
+  IconCalendarStats,
+  IconListDetails,
   IconMessage,
   IconPlayerStop,
   IconRefresh,
   IconSend,
   IconShare,
   IconTrophy,
+  IconUsers,
+  IconX,
 } from '@tabler/icons-react';
+import { Link } from '@tanstack/react-router';
 import type { FormEvent } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-const categoryStyles: Record<string, string> = {
-  actresses: 'border-transparent bg-[#e11d78] text-white',
-  musicians: 'border-transparent bg-[#7c3aed] text-white',
-  athletes: 'border-transparent bg-[#059669] text-white',
-  scientists: 'border-transparent bg-[#0284c7] text-white',
-  politicians: 'border-transparent bg-[#d97706] text-white',
-  historical: 'border-transparent bg-[#c026d3] text-white',
-  business: 'border-transparent bg-[#0891b2] text-white',
-  activists: 'border-transparent bg-[#65a30d] text-white',
-  other: 'border-transparent bg-[#64748b] text-white',
+const categoryMonogramStyles: Record<string, string> = {
+  actresses: 'bg-[#e11d78]/20 text-[#fb7185] border-[#e11d78]/35',
+  musicians: 'bg-[#7c3aed]/20 text-[#c4b5fd] border-[#7c3aed]/35',
+  athletes: 'bg-[#059669]/20 text-[#6ee7b7] border-[#059669]/35',
+  scientists: 'bg-[#0284c7]/20 text-[#7dd3fc] border-[#0284c7]/35',
+  politicians: 'bg-[#d97706]/20 text-[#fcd34d] border-[#d97706]/35',
+  historical: 'bg-[#c026d3]/20 text-[#f0abfc] border-[#c026d3]/35',
+  business: 'bg-[#0891b2]/20 text-[#67e8f9] border-[#0891b2]/35',
+  activists: 'bg-[#65a30d]/20 text-[#bef264] border-[#65a30d]/35',
+  other: 'bg-[#e0683b]/20 text-[#f5b093] border-[#e0683b]/35',
+};
+
+type WikiProfile = {
+  thumbnail?: string;
+  description?: string;
 };
 
 const categoryLabels: Record<string, string> = {
@@ -250,6 +260,11 @@ export function Name100Game({
   const [isStarted, setIsStarted] = useState(false);
   const [hasRestoredGame, setHasRestoredGame] = useState(false);
   const [period, setPeriod] = useState<'daily' | 'all'>('daily');
+  const [sortOrder, setSortOrder] = useState<'added' | 'az'>('added');
+  const [wikiProfiles, setWikiProfiles] = useState<Record<string, WikiProfile>>(
+    {}
+  );
+  const wikiRequestedRef = useRef<Set<string>>(new Set());
   const [community, setCommunity] = useState<CommunityData>({
     leaderboard: [],
     comments: [],
@@ -450,15 +465,71 @@ export function Name100Game({
     return () => window.clearInterval(interval);
   }, [gameState.isGameOver, isStarted]);
 
+  useEffect(() => {
+    const missing = gameState.guessedAnswers.filter(
+      (answer) => !wikiRequestedRef.current.has(answer.id)
+    );
+    if (missing.length === 0) return;
+
+    let cancelled = false;
+    for (const answer of missing) {
+      wikiRequestedRef.current.add(answer.id);
+      const slug = encodeURIComponent(answer.name.replace(/ /g, '_'));
+      void fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${slug}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then(
+          (
+            data: {
+              thumbnail?: { source?: string };
+              description?: string;
+            } | null
+          ) => {
+            if (cancelled || !data) return;
+            const thumbnail = data.thumbnail?.source;
+            const description = data.description;
+            if (!thumbnail && !description) return;
+            setWikiProfiles((prev) => ({
+              ...prev,
+              [answer.id]: { thumbnail, description },
+            }));
+          }
+        )
+        .catch(() => {
+          // Graceful fallback to local monogram & hint.
+        });
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [gameState.guessedAnswers]);
+
   const minutes = Math.floor(gameState.remainingTime / 60)
     .toString()
     .padStart(2, '0');
   const seconds = (gameState.remainingTime % 60).toString().padStart(2, '0');
   const progress = Math.min(100, (gameState.score / targetScore) * 100);
-  const answerSlots = Array.from(
-    { length: targetScore },
-    (_, index) => gameState.guessedAnswers[index] ?? null
-  );
+  const remainingCount = Math.max(0, targetScore - gameState.score);
+  const displayedAnswers = useMemo(() => {
+    const indexed = gameState.guessedAnswers.map((answer, idx) => ({
+      answer,
+      orderIndex: idx + 1,
+    }));
+    if (sortOrder === 'az') {
+      return [...indexed].sort((a, b) =>
+        a.answer.name.localeCompare(b.answer.name)
+      );
+    }
+    return [...indexed].reverse();
+  }, [gameState.guessedAnswers, sortOrder]);
+  const eyebrowPrompt =
+    gameId === 'men'
+      ? 'NAME A FAMOUS MAN'
+      : gameId.startsWith('daily:')
+        ? "TODAY'S DAILY 30"
+        : 'NAME A FAMOUS WOMAN';
+  const eyebrowAction =
+    gameId === 'men' ? 'HE JOINS THE ROLL ↵' : 'SHE JOINS THE ROLL ↵';
 
   function requestGameSession(startedAt: number) {
     if (sessionRequestRef.current) return sessionRequestRef.current;
@@ -585,7 +656,8 @@ export function Name100Game({
         : result.newState;
     if (result.isDuplicate) {
       setLastRejectedGuess('');
-      setMessage('Already guessed!');
+      setMessage(`Already guessed "${guess}" — try another name.`);
+      setInput('');
     } else if (result.isCorrect) {
       setLastRejectedGuess('');
       setMessage(`${result.newState.guessedAnswers.at(-1)?.name} counts.`);
@@ -712,6 +784,8 @@ export function Name100Game({
     }
     isStartedRef.current = false;
     setIsStarted(false);
+    setInput('');
+    setLastRejectedGuess('');
     setGameState((current) => ({ ...current, isGameOver: true }));
     setMessage('Round ended. Your score is ready.');
   }
@@ -865,465 +939,660 @@ export function Name100Game({
   return (
     <section
       aria-label={ariaLabel}
-      className="mx-auto grid w-full max-w-[1180px] gap-[22px] lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start"
+      className="mx-auto flex w-full max-w-[1180px] flex-col gap-10"
     >
-      <div className="order-1 min-w-0 lg:order-none lg:col-start-1 lg:row-start-1">
-        <div className="sticky top-[64px] z-20 grid gap-3 bg-background/95 py-3 backdrop-blur-md">
-          <div className="grid grid-cols-2 items-center gap-2 min-[520px]:grid-cols-[auto_auto_auto_auto_auto] min-[520px]:justify-between">
-            <div className="text-center">
-              <div className="text-[0.625rem] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-                Time
-              </div>
-              <div className="font-mono text-2xl font-extrabold tabular-nums text-foreground">
-                {minutes}:{seconds}
-              </div>
-            </div>
-            <div className="text-center">
-              <div className="text-[0.625rem] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-                Score
-              </div>
-              <div className="font-mono whitespace-nowrap text-2xl font-extrabold tabular-nums text-primary">
-                {gameState.score} / {targetScore}
-              </div>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              className="justify-self-end min-[360px]:justify-self-auto"
-              onClick={requestResetGame}
-              aria-label="Restart game"
-              title="Restart game"
-            >
-              <IconRefresh />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="justify-self-end min-[520px]:justify-self-auto"
-              onClick={requestEndRound}
-              disabled={gameState.isGameOver}
-              aria-label="End round and view score"
-              title="End round and view score"
-            >
-              <IconPlayerStop />
-              End
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="justify-self-start min-[520px]:justify-self-auto"
-              onClick={() => void shareGame()}
-              aria-label="Share challenge"
-              title="Share challenge"
-            >
-              <IconShare />
-              Share
-            </Button>
-          </div>
+      <div className="flex min-h-[calc(100svh-12rem)] flex-col justify-between gap-10 pt-6 sm:pt-12">
+        <div className="mx-auto flex w-full max-w-[920px] flex-col items-center">
+          <p className="text-center font-mono text-[0.72rem] font-medium uppercase tracking-[0.22em] text-muted-foreground sm:text-xs">
+            <span>{eyebrowPrompt}</span>
+            <span className="mx-2 text-muted-foreground/50">—</span>
+            <span className="text-primary">{eyebrowAction}</span>
+          </p>
 
-          <form onSubmit={handleSubmit}>
+          <form
+            onSubmit={handleSubmit}
+            className="mt-5 flex w-full flex-col items-center sm:mt-7"
+          >
             <label htmlFor={inputId} className="sr-only">
-              Type a famous person's name
+              Type a famous person&apos;s name
             </label>
-            <Input
-              ref={inputRef}
-              id={inputId}
-              name="answer"
-              value={input}
-              disabled={gameState.isGameOver}
-              autoComplete="off"
-              autoCapitalize="words"
-              spellCheck={false}
-              placeholder={placeholder}
-              onChange={(event) => setInput(event.target.value)}
-              className="h-[46px] w-full rounded-lg border-2 border-input bg-card px-3.5 text-center text-[0.9375rem] font-medium text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-70"
-            />
-          </form>
-
-          <Progress
-            value={progress}
-            aria-label="Game progress"
-            className="gap-0 [&_[data-slot=progress-indicator]]:bg-primary [&_[data-slot=progress-track]]:h-2"
-          />
-        </div>
-
-        {!gameState.isGameOver && (
-          <output className="mt-2 text-sm">{shareStatus}</output>
-        )}
-        {gameState.isGameOver ? (
-          <Card className="mt-3 rounded-lg border-2 border-primary/30 bg-card py-4 shadow-sm ring-0">
-            <CardHeader>
-              <CardTitle className="flex flex-wrap items-center gap-2 text-lg font-black">
-                <IconTrophy className="size-5 text-primary" />
-                {getResultTitle(resultState)}: {gameState.score} / {targetScore}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-3">
-                <div className="rounded-lg bg-muted px-3 py-2">
-                  <span className="block text-xs font-bold uppercase text-muted-foreground">
-                    Mode
-                  </span>
-                  <span className="font-semibold text-foreground">
-                    {shareTitle}
-                  </span>
-                </div>
-                <div className="rounded-lg bg-muted px-3 py-2">
-                  <span className="block text-xs font-bold uppercase text-muted-foreground">
-                    Time used
-                  </span>
-                  <span className="font-mono font-semibold text-foreground">
-                    {formatElapsedSeconds(elapsedSeconds)}
-                  </span>
-                </div>
-                <div className="rounded-lg bg-muted px-3 py-2">
-                  <span className="block text-xs font-bold uppercase text-muted-foreground">
-                    Remaining
-                  </span>
-                  <span className="font-mono font-semibold text-foreground">
-                    {formatElapsedSeconds(gameState.remainingTime)}
-                  </span>
-                </div>
+            <div className="group relative w-full max-w-[780px]">
+              <input
+                ref={inputRef}
+                id={inputId}
+                name="answer"
+                value={input}
+                disabled={gameState.isGameOver}
+                autoComplete="off"
+                autoCapitalize="words"
+                spellCheck={false}
+                placeholder={placeholder}
+                onChange={(event) => setInput(event.target.value)}
+                className="w-full border-0 bg-transparent py-3 text-center font-serif text-3xl font-normal tracking-tight text-foreground caret-primary outline-none transition placeholder:text-foreground/30 disabled:cursor-not-allowed disabled:opacity-50 sm:text-4xl lg:text-[3rem]"
+              />
+              <div className="relative mx-auto mt-2 h-px w-full max-w-[540px] bg-border">
+                <div className="mx-auto h-[2px] w-16 -translate-y-[0.5px] bg-primary transition-all duration-300 group-focus-within:w-44" />
               </div>
+            </div>
 
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  onClick={() => resetGame(true)}
-                  className="font-bold"
-                >
-                  <IconRefresh data-icon="inline-start" />
-                  Play again
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => void shareGame('score')}
-                  className="font-bold"
-                >
-                  <IconShare data-icon="inline-start" />
-                  Share score
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    try {
-                      saveScoreCard({
-                        score: gameState.score,
-                        targetScore,
-                        elapsedSeconds,
-                        title: shareTitle,
-                        date: challengeDate,
-                        categories: categoryNames,
-                        url: `${location.origin}${location.pathname}`,
-                      });
-                      setImageStatus('Score image download started.');
-                    } catch {
-                      setImageStatus(
-                        'Could not save the image. Please try again.'
-                      );
-                    }
-                  }}
-                >
-                  Save score image
-                </Button>
-              </div>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-7">
+              <button
+                type="submit"
+                disabled={gameState.isGameOver || !input.trim()}
+                className={cn(
+                  'inline-flex h-10 items-center gap-2 rounded-full px-6 font-mono text-xs font-semibold uppercase tracking-[0.18em] transition',
+                  input.trim() && !gameState.isGameOver
+                    ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:brightness-110'
+                    : 'bg-primary/25 text-foreground/45 cursor-not-allowed'
+                )}
+              >
+                Submit ↵
+              </button>
 
-              <output className="mt-2 text-sm">{shareStatus}</output>
-              <output className="mt-2 text-sm">{imageStatus}</output>
-              {communitySubmissionConfigured ? (
-                <>
-                  <form
-                    onSubmit={(event) => void submitScore(event)}
-                    className="mt-4 grid gap-3"
-                  >
-                    <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-                      <div>
-                        <label htmlFor={playerNameId} className="sr-only">
-                          Leaderboard name
-                        </label>
-                        <Input
-                          id={playerNameId}
-                          value={playerName}
-                          disabled={isScoreSubmitting || isScoreSaved}
-                          maxLength={24}
-                          placeholder="Leaderboard name"
-                          onChange={(event) =>
-                            setPlayerName(event.target.value)
-                          }
-                        />
-                      </div>
-                      <Button
-                        type="submit"
-                        className="font-bold"
-                        disabled={
-                          !scoreTurnstileToken ||
-                          isScoreSubmitting ||
-                          isScoreSaved
-                        }
-                      >
-                        <IconSend data-icon="inline-start" />
-                        {isScoreSubmitting
-                          ? 'Saving...'
-                          : isScoreSaved
-                            ? 'Score saved'
-                            : 'Save score'}
-                      </Button>
-                    </div>
-                    {turnstileSiteKey && !isScoreSaved ? (
-                      <TurnstileWidget
-                        ref={scoreTurnstileRef}
-                        siteKey={turnstileSiteKey}
-                        action="score"
-                        onToken={setScoreTurnstileToken}
-                      />
-                    ) : null}
-                  </form>
-                  <p
-                    className="mt-2 min-h-5 text-sm text-muted-foreground"
-                    aria-live="polite"
-                  >
-                    {scoreSubmitStatus}
-                  </p>
-                </>
+              {isStarted && !gameState.isGameOver ? (
+                <button
+                  type="button"
+                  onClick={requestEndRound}
+                  aria-label="End round and view score"
+                  title="End round and view score"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border/80 bg-transparent px-4 font-mono text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground transition hover:border-foreground/40 hover:text-foreground"
+                >
+                  <IconPlayerStop className="size-3.5" />
+                  End Run
+                </button>
               ) : null}
 
-              <details className="mt-3 rounded-lg border border-border bg-background p-4">
-                <summary className="cursor-pointer text-sm font-bold">
-                  Show missed answer examples
-                </summary>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  {getMissedAnswerGroups(missedAnswers).map((group) => (
-                    <div
-                      key={group.category}
-                      className="rounded-lg bg-muted p-3"
-                    >
-                      <h3 className="text-sm font-bold text-foreground">
-                        {categoryLabels[group.category] ?? categoryLabels.other}
-                      </h3>
-                      <ul className="mt-2 grid gap-2 text-sm text-muted-foreground">
-                        {group.answers.map((answer) => (
-                          <li key={answer.id}>
-                            <span className="font-semibold text-foreground">
-                              {answer.name}
-                            </span>
-                            {answer.hint ? ` - ${answer.hint}` : null}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              </details>
-            </CardContent>
-          </Card>
-        ) : message ? (
-          <div
-            aria-live="polite"
-            className="mt-1 text-center text-sm font-semibold text-muted-foreground"
-          >
-            <span>{message}</span>
-            {lastRejectedGuess ? (
-              <details className="mt-2 rounded-lg border border-border bg-card p-3 text-left">
-                <summary className="cursor-pointer text-sm font-bold text-primary">
-                  Report a missing answer
-                </summary>
-                <form
-                  className="mt-3 grid gap-3"
-                  onSubmit={(event) => void submitMissingAnswer(event)}
+              {gameState.score > 0 ? (
+                <button
+                  type="button"
+                  onClick={requestResetGame}
+                  aria-label="Restart game"
+                  title="Restart game"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border/80 bg-transparent px-3.5 font-mono text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground transition hover:border-foreground/40 hover:text-foreground"
                 >
-                  <label
-                    htmlFor={missingAnswerNameId}
-                    className="grid gap-1 text-sm font-semibold"
-                  >
-                    Name
-                    <Input
-                      id={missingAnswerNameId}
-                      value={lastRejectedGuess}
-                      readOnly
-                    />
-                  </label>
-                  <label
-                    htmlFor={missingAnswerModeId}
-                    className="grid gap-1 text-sm font-semibold"
-                  >
-                    Mode
-                    <Input id={missingAnswerModeId} value={gameId} readOnly />
-                  </label>
-                  <Textarea
-                    id={missingAnswerNoteId}
-                    value={missingAnswerNote}
-                    placeholder="Optional: suggested category or source link"
-                    maxLength={280}
-                    onChange={(event) =>
-                      setMissingAnswerNote(event.target.value)
-                    }
+                  <IconRefresh className="size-3.5" />
+                  Restart
+                </button>
+              ) : null}
+
+              <button
+                type="button"
+                onClick={() => void shareGame()}
+                aria-label="Share challenge"
+                title="Share challenge"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border/80 bg-transparent px-3.5 font-mono text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground transition hover:border-foreground/40 hover:text-foreground"
+              >
+                <IconShare className="size-3.5" />
+                Share
+              </button>
+            </div>
+          </form>
+
+          {!gameState.isGameOver && shareStatus ? (
+            <output className="mt-3 font-mono text-xs text-primary">
+              {shareStatus}
+            </output>
+          ) : null}
+
+          {!gameState.isGameOver && !lastRejectedGuess && message ? (
+            <div
+              aria-live="polite"
+              className={cn(
+                'mt-4 inline-flex items-center rounded-full border px-4 py-1.5 font-mono text-[0.72rem] font-medium tracking-[0.08em]',
+                message.startsWith('Already guessed')
+                  ? 'border-amber-500/40 bg-amber-500/12 text-amber-300'
+                  : 'border-border/80 bg-card/70 text-muted-foreground'
+              )}
+            >
+              {message}
+            </div>
+          ) : null}
+
+          {gameState.isGameOver ? (
+            <Card className="mt-8 w-full max-w-[780px] overflow-hidden rounded-2xl border border-primary/40 bg-card p-0 shadow-2xl ring-0">
+              <div className="grid items-center gap-5 bg-gradient-to-r from-primary/15 via-primary/5 to-transparent p-6 sm:grid-cols-[128px_1fr]">
+                <div className="mx-auto aspect-[4/3] w-28 overflow-hidden rounded-xl border border-border bg-muted shadow-md sm:mx-0 sm:w-full">
+                  <img
+                    src="/images/trophy-celebration.jpg"
+                    alt="Celebratory golden trophy illustration"
+                    width={320}
+                    height={240}
+                    className="size-full object-cover"
                   />
-                  {turnstileSiteKey ? (
-                    <TurnstileWidget
-                      ref={missingAnswerTurnstileRef}
-                      siteKey={turnstileSiteKey}
-                      action="comment"
-                      onToken={setMissingAnswerTurnstileToken}
-                    />
+                </div>
+                <div>
+                  <CardTitle className="flex flex-wrap items-center gap-2 font-serif text-2xl font-semibold text-foreground">
+                    <IconTrophy className="size-5 text-primary" />
+                    {getResultTitle(resultState)}: {gameState.score} /{' '}
+                    {targetScore}
+                  </CardTitle>
+                  <p className="mt-1.5 text-sm text-muted-foreground">
+                    Share your score with friends or jump straight into another
+                    edition below.
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      onClick={() => resetGame(true)}
+                      className="rounded-full font-mono text-xs font-semibold uppercase tracking-wider"
+                    >
+                      <IconRefresh data-icon="inline-start" />
+                      Play again
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => void shareGame('score')}
+                      className="rounded-full font-mono text-xs font-semibold uppercase tracking-wider"
+                    >
+                      <IconShare data-icon="inline-start" />
+                      Share score
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="rounded-full font-mono text-xs font-semibold uppercase tracking-wider"
+                      onClick={() => {
+                        try {
+                          saveScoreCard({
+                            score: gameState.score,
+                            targetScore,
+                            elapsedSeconds,
+                            title: shareTitle,
+                            date: challengeDate,
+                            categories: categoryNames,
+                            url: `${location.origin}${location.pathname}`,
+                          });
+                          setImageStatus('Score image download started.');
+                        } catch {
+                          setImageStatus(
+                            'Could not save the image. Please try again.'
+                          );
+                        }
+                      }}
+                    >
+                      Save score image
+                    </Button>
+                  </div>
+                  {shareStatus ? (
+                    <output className="mt-2 block font-mono text-xs text-primary">
+                      {shareStatus}
+                    </output>
                   ) : null}
+                  {imageStatus ? (
+                    <output className="mt-1 block font-mono text-xs text-muted-foreground">
+                      {imageStatus}
+                    </output>
+                  ) : null}
+                </div>
+              </div>
+
+              <CardContent className="p-6">
+                <div className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-3">
+                  <div className="rounded-xl border border-border bg-background/60 px-4 py-3">
+                    <span className="block font-mono text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                      Mode
+                    </span>
+                    <span className="mt-0.5 block font-semibold text-foreground">
+                      {getModeDisplayLabel(gameId)}
+                    </span>
+                  </div>
+                  <div className="rounded-xl border border-border bg-background/60 px-4 py-3">
+                    <span className="block font-mono text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                      Time used
+                    </span>
+                    <span className="mt-0.5 block font-mono font-semibold text-foreground">
+                      {formatElapsedSeconds(elapsedSeconds)}
+                    </span>
+                  </div>
+                  <div className="rounded-xl border border-border bg-background/60 px-4 py-3">
+                    <span className="block font-mono text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                      Remaining
+                    </span>
+                    <span className="mt-0.5 block font-mono font-semibold text-foreground">
+                      {formatElapsedSeconds(gameState.remainingTime)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-4 rounded-xl border border-border bg-background/50 p-4">
+                  <p className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Keep playing — try another edition
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {gameId !== 'women' ? (
+                      <Link
+                        to="/"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 font-mono text-xs font-semibold text-foreground transition hover:border-primary hover:text-primary"
+                      >
+                        <IconTrophy className="size-3.5 text-primary" />
+                        Classic 100 Women
+                      </Link>
+                    ) : null}
+                    {!gameId.startsWith('daily:') ? (
+                      <Link
+                        to="/challenge"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 font-mono text-xs font-semibold text-foreground transition hover:border-primary hover:text-primary"
+                      >
+                        <IconCalendarStats className="size-3.5 text-primary" />
+                        Today&apos;s Daily 30
+                      </Link>
+                    ) : null}
+                    {gameId !== 'men' ? (
+                      <Link
+                        to="/men"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 font-mono text-xs font-semibold text-foreground transition hover:border-primary hover:text-primary"
+                      >
+                        <IconUsers className="size-3.5 text-sky-400" />
+                        Name 100 Men
+                      </Link>
+                    ) : null}
+                    <Link
+                      to={gameId === 'men' ? '/men/answers' : '/answers'}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 font-mono text-xs font-semibold text-foreground transition hover:border-primary hover:text-primary"
+                    >
+                      <IconListDetails className="size-3.5 text-amber-400" />
+                      {gameId === 'men'
+                        ? 'Full 100 Men List'
+                        : 'Full 100 Women List'}
+                    </Link>
+                  </div>
+                </div>
+
+                {communitySubmissionConfigured ? (
+                  <>
+                    <form
+                      onSubmit={(event) => void submitScore(event)}
+                      className="mt-4 grid gap-3"
+                    >
+                      <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+                        <div>
+                          <label htmlFor={playerNameId} className="sr-only">
+                            Leaderboard name
+                          </label>
+                          <Input
+                            id={playerNameId}
+                            value={playerName}
+                            disabled={isScoreSubmitting || isScoreSaved}
+                            maxLength={24}
+                            placeholder="Leaderboard name"
+                            onChange={(event) =>
+                              setPlayerName(event.target.value)
+                            }
+                          />
+                        </div>
+                        <Button
+                          type="submit"
+                          className="font-bold"
+                          disabled={
+                            !scoreTurnstileToken ||
+                            isScoreSubmitting ||
+                            isScoreSaved
+                          }
+                        >
+                          <IconSend data-icon="inline-start" />
+                          {isScoreSubmitting
+                            ? 'Saving...'
+                            : isScoreSaved
+                              ? 'Score saved'
+                              : 'Save score'}
+                        </Button>
+                      </div>
+                      {turnstileSiteKey && !isScoreSaved ? (
+                        <TurnstileWidget
+                          ref={scoreTurnstileRef}
+                          siteKey={turnstileSiteKey}
+                          action="score"
+                          onToken={setScoreTurnstileToken}
+                        />
+                      ) : null}
+                    </form>
+                    <p
+                      className="mt-2 min-h-5 text-sm text-muted-foreground"
+                      aria-live="polite"
+                    >
+                      {scoreSubmitStatus}
+                    </p>
+                  </>
+                ) : null}
+
+                <details className="mt-3 rounded-lg border border-border bg-background p-4">
+                  <summary className="cursor-pointer text-sm font-bold">
+                    Show missed answer examples
+                  </summary>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    {getMissedAnswerGroups(missedAnswers).map((group) => (
+                      <div
+                        key={group.category}
+                        className="rounded-lg bg-muted p-3"
+                      >
+                        <h3 className="text-sm font-bold text-foreground">
+                          {categoryLabels[group.category] ??
+                            categoryLabels.other}
+                        </h3>
+                        <ul className="mt-2 grid gap-2 text-sm text-muted-foreground">
+                          {group.answers.map((answer) => (
+                            <li key={answer.id}>
+                              <span className="font-semibold text-foreground">
+                                {answer.name}
+                              </span>
+                              {answer.hint ? ` - ${answer.hint}` : null}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {displayedAnswers.length > 0 || lastRejectedGuess ? (
+            <div className="mt-10 w-full">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="font-mono text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  Your Honor Roll · {gameState.score} Named
+                </p>
+                {displayedAnswers.length > 1 ? (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setSortOrder('added')}
+                      className={cn(
+                        'rounded-full px-3.5 py-1 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.14em] transition',
+                        sortOrder === 'added'
+                          ? 'bg-primary text-primary-foreground'
+                          : 'border border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground'
+                      )}
+                    >
+                      Order Added
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSortOrder('az')}
+                      className={cn(
+                        'rounded-full px-3.5 py-1 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.14em] transition',
+                        sortOrder === 'az'
+                          ? 'bg-primary text-primary-foreground'
+                          : 'border border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground'
+                      )}
+                    >
+                      A–Z
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {lastRejectedGuess && !gameState.isGameOver ? (
+                  <div className="animate-in fade-in slide-in-from-top-1 rounded-xl border border-primary/50 bg-primary/8 p-4">
+                    <div className="flex items-start gap-3">
+                      <div className="flex size-12 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-primary/15 text-primary">
+                        <IconX className="size-5" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-serif text-base font-medium text-foreground">
+                          {lastRejectedGuess}
+                        </p>
+                        <p className="mt-0.5 text-xs leading-5 text-primary">
+                          {message || missText}
+                        </p>
+                      </div>
+                    </div>
+                    <details className="mt-3 border-t border-primary/20 pt-2.5 text-left">
+                      <summary className="cursor-pointer font-mono text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-primary">
+                        Report missing answer
+                      </summary>
+                      <form
+                        className="mt-3 grid gap-2.5"
+                        onSubmit={(event) => void submitMissingAnswer(event)}
+                      >
+                        <label
+                          htmlFor={missingAnswerNameId}
+                          className="grid gap-1 text-xs font-semibold"
+                        >
+                          Name
+                          <Input
+                            id={missingAnswerNameId}
+                            value={lastRejectedGuess}
+                            readOnly
+                          />
+                        </label>
+                        <label
+                          htmlFor={missingAnswerModeId}
+                          className="grid gap-1 text-xs font-semibold"
+                        >
+                          Mode
+                          <Input
+                            id={missingAnswerModeId}
+                            value={gameId}
+                            readOnly
+                          />
+                        </label>
+                        <Textarea
+                          id={missingAnswerNoteId}
+                          value={missingAnswerNote}
+                          placeholder="Optional: suggested category or source link"
+                          maxLength={280}
+                          onChange={(event) =>
+                            setMissingAnswerNote(event.target.value)
+                          }
+                        />
+                        {turnstileSiteKey ? (
+                          <TurnstileWidget
+                            ref={missingAnswerTurnstileRef}
+                            siteKey={turnstileSiteKey}
+                            action="comment"
+                            onToken={setMissingAnswerTurnstileToken}
+                          />
+                        ) : null}
+                        <Button
+                          type="submit"
+                          variant="outline"
+                          size="sm"
+                          disabled={
+                            isMissingAnswerSubmitting ||
+                            !communitySubmissionConfigured ||
+                            !missingAnswerTurnstileToken
+                          }
+                        >
+                          {isMissingAnswerSubmitting
+                            ? 'Sending...'
+                            : 'Send feedback'}
+                        </Button>
+                        <p className="min-h-4 text-xs text-muted-foreground">
+                          {missingAnswerStatus ||
+                            (!communitySubmissionConfigured
+                              ? 'Feedback is temporarily unavailable.'
+                              : '')}
+                        </p>
+                      </form>
+                    </details>
+                  </div>
+                ) : null}
+
+                {displayedAnswers.map(({ answer, orderIndex }) => {
+                  const profile = wikiProfiles[answer.id];
+                  const monogramStyle =
+                    categoryMonogramStyles[answer.category] ??
+                    categoryMonogramStyles.other;
+                  return (
+                    <article
+                      key={answer.id}
+                      className="animate-in fade-in zoom-in-95 flex items-center gap-3.5 rounded-xl border border-border bg-card/90 p-3.5 transition hover:border-primary/40"
+                    >
+                      <div
+                        className={cn(
+                          'relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border font-serif text-lg font-semibold',
+                          monogramStyle
+                        )}
+                      >
+                        <span>{getInitials(answer.name)}</span>
+                        {profile?.thumbnail ? (
+                          <img
+                            src={profile.thumbnail}
+                            alt={answer.name}
+                            loading="lazy"
+                            className="absolute inset-0 size-full object-cover"
+                          />
+                        ) : null}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="truncate font-serif text-base font-semibold text-foreground">
+                            {answer.name}
+                          </h3>
+                          <span className="shrink-0 font-mono text-[0.68rem] text-muted-foreground/70">
+                            {orderIndex.toString().padStart(2, '0')}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                          {profile?.description ||
+                            answer.hint ||
+                            getCategoryLabel(answer, categoryContext)}
+                        </p>
+                        <p className="mt-1.5 font-mono text-[0.64rem] uppercase tracking-[0.14em] text-primary/90">
+                          {getCategoryLabel(answer, categoryContext)}
+                        </p>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-center">
+              <span className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-muted-foreground/75">
+                {message || (isStarted ? activeHint : idleHint)}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="mt-auto border-t border-border/70 pt-6">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="flex items-baseline gap-4">
+              <span className="font-serif text-5xl font-normal leading-none tabular-nums text-foreground sm:text-6xl">
+                {gameState.score}
+              </span>
+              <div>
+                <div className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-foreground">
+                  {remainingCount} TO GO
+                </div>
+                <div className="mt-0.5 font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
+                  REAL · CURATED · NO REPEATS
+                </div>
+              </div>
+            </div>
+
+            <div className="hidden flex-1 px-4 md:block">
+              <Progress
+                value={progress}
+                aria-label="Game progress"
+                className="gap-0 [&_[data-slot=progress-indicator]]:bg-primary [&_[data-slot=progress-track]]:h-1.5 [&_[data-slot=progress-track]]:bg-border"
+              />
+            </div>
+
+            <div className="text-right">
+              <div className="font-mono text-2xl font-medium leading-none tabular-nums text-foreground sm:text-3xl">
+                {minutes}:{seconds}
+              </div>
+              <div className="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
+                TIME REMAINING
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section className="border-t border-border/70 pt-10">
+        <div className="grid gap-8 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
+          <Card className="overflow-hidden rounded-2xl border border-border bg-card/80 p-0 shadow-none ring-0">
+            <CardHeader className="items-center border-b border-border/70 px-5 py-4">
+              <CardTitle className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-foreground">
+                <IconTrophy className="size-4 text-primary" />
+                Leaderboard
+              </CardTitle>
+              <div className="mt-2 grid w-full grid-cols-2 rounded-full border border-border bg-background/60 p-1">
+                {(['daily', 'all'] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setPeriod(value)}
+                    className={cn(
+                      'h-7 rounded-full font-mono text-[0.68rem] font-semibold uppercase tracking-[0.12em] transition-colors',
+                      period === value
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    {value === 'daily' ? 'Today' : 'All time'}
+                  </button>
+                ))}
+              </div>
+            </CardHeader>
+            <CardContent className="px-5 py-3">
+              {communityStatus === 'loading' ? (
+                <p className="py-6 text-center text-sm text-muted-foreground">
+                  Loading scores...
+                </p>
+              ) : null}
+              {communityStatus === 'error' ? (
+                <div className="py-6 text-center">
+                  <p className="text-sm text-muted-foreground">
+                    Scores are temporarily unavailable.
+                  </p>
                   <Button
-                    type="submit"
+                    type="button"
                     variant="outline"
                     size="sm"
-                    disabled={
-                      isMissingAnswerSubmitting ||
-                      !communitySubmissionConfigured ||
-                      !missingAnswerTurnstileToken
-                    }
+                    className="mt-3"
+                    onClick={() => void loadCommunity()}
                   >
-                    {isMissingAnswerSubmitting ? 'Sending...' : 'Send feedback'}
+                    Retry
                   </Button>
-                  <p className="min-h-5 text-xs text-muted-foreground">
-                    {missingAnswerStatus ||
-                      (!communitySubmissionConfigured
-                        ? 'Feedback is temporarily unavailable.'
-                        : '')}
-                  </p>
-                </form>
-              </details>
-            ) : null}
-          </div>
-        ) : (
-          <span className="sr-only" aria-live="polite">
-            {isStarted ? activeHint : idleHint}
-          </span>
-        )}
-      </div>
-
-      <div className="order-3 grid grid-cols-1 gap-[7px] min-[380px]:grid-cols-2 md:grid-cols-3 lg:order-none lg:col-start-1 lg:grid-cols-4">
-        {answerSlots.map((answer, index) => (
-          <div
-            key={`${answer?.id ?? 'empty'}-${index}`}
-            className={cn(
-              'grid min-h-[50px] grid-cols-[1.25rem_1fr] gap-x-1.5 gap-y-0.5 rounded-lg border border-border bg-card px-2.5 py-1.5 transition duration-150',
-              answer &&
-                cn(
-                  'animate-in zoom-in-95 fade-in',
-                  categoryStyles[answer.category] ?? categoryStyles.other
-                )
-            )}
-          >
-            <span
-              className={cn(
-                'w-5 shrink-0 text-right text-[0.6875rem] text-muted-foreground',
-                answer && 'text-white/75'
-              )}
-            >
-              {index + 1}
-            </span>
-            <span
-              className={cn(
-                'min-w-0 break-words text-[0.8125rem] leading-tight',
-                answer ? 'font-semibold text-white' : 'text-muted-foreground'
-              )}
-              title={answer?.name}
-            >
-              {answer?.name ?? '-'}
-            </span>
-            {answer ? (
-              <span className="col-start-2 w-fit rounded bg-white/20 px-1.5 py-0.5 text-[0.625rem] font-bold text-white">
-                {getCategoryLabel(answer, categoryContext)}
-              </span>
-            ) : null}
-          </div>
-        ))}
-      </div>
-
-      <>
-        <Card className="order-4 rounded-lg border border-border px-4 py-4 shadow-sm ring-0 lg:order-none lg:sticky lg:top-[76px] lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <CardHeader className="items-center px-0">
-            <CardTitle className="flex items-center gap-2 text-[0.9375rem] font-extrabold">
-              <IconTrophy className="size-5 text-amber-600" />
-              Leaderboard
-            </CardTitle>
-            <div className="grid w-full grid-cols-2 rounded-lg bg-muted p-1">
-              {(['daily', 'all'] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setPeriod(value)}
-                  className={cn(
-                    'h-8 rounded-md text-xs font-bold transition-colors',
-                    period === value
-                      ? 'bg-background text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  {value === 'daily' ? 'Today' : 'All time'}
-                </button>
-              ))}
-            </div>
-          </CardHeader>
-          <CardContent className="px-0">
-            {communityStatus === 'loading' ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                Loading scores...
-              </p>
-            ) : null}
-            {communityStatus === 'error' ? (
-              <div className="py-6 text-center">
-                <p className="text-sm text-muted-foreground">
-                  Scores are temporarily unavailable.
+                </div>
+              ) : null}
+              {communityStatus === 'ready' &&
+              community.leaderboard.length === 0 ? (
+                <p className="py-6 text-center text-sm text-muted-foreground">
+                  No scores yet. Finish a round to take the first spot.
                 </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="mt-3"
-                  onClick={() => void loadCommunity()}
+              ) : null}
+              {community.leaderboard.map((row, index) => (
+                <div
+                  key={row.id}
+                  className="grid grid-cols-[32px_1fr_auto] items-center gap-2 border-b border-border/60 px-1 py-2.5 text-sm last:border-b-0"
                 >
-                  Retry
-                </Button>
-              </div>
-            ) : null}
-            {communityStatus === 'ready' &&
-            community.leaderboard.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                No scores yet. Finish a round to take the first spot.
-              </p>
-            ) : null}
-            {community.leaderboard.map((row, index) => (
-              <div
-                key={row.id}
-                className="grid grid-cols-[30px_1fr_auto] items-center gap-2 border-b border-border px-1.5 py-2 text-[0.8125rem] last:border-b-0"
-              >
-                <span
-                  className={cn(
-                    'font-bold text-muted-foreground',
-                    index === 0 && 'text-amber-600'
-                  )}
-                >
-                  #{index + 1}
-                </span>
-                <span className="min-w-0 truncate font-semibold text-foreground">
-                  {row.playerName}
-                </span>
-                <span className="font-black text-primary">{row.score}</span>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+                  <span
+                    className={cn(
+                      'font-mono text-xs font-bold text-muted-foreground',
+                      index === 0 && 'text-primary'
+                    )}
+                  >
+                    #{index + 1}
+                  </span>
+                  <span className="min-w-0 truncate font-medium text-foreground">
+                    {row.playerName}
+                  </span>
+                  <span className="font-mono font-bold text-primary">
+                    {row.score}
+                  </span>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
 
-        <section className="order-5 border-t border-border pt-8 lg:order-none lg:col-span-2">
-          <div className="grid gap-8 lg:grid-cols-[minmax(280px,0.8fr)_1.2fr]">
-            <div>
-              <h2 className="flex items-center gap-2 text-xl font-bold">
-                <IconMessage className="size-5 text-primary" />
-                Community Wall
-              </h2>
+          <div className="rounded-2xl border border-border bg-card/60 p-6">
+            <h2 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-foreground">
+              <IconMessage className="size-4 text-primary" />
+              Community Wall
+            </h2>
+            <div className="mt-4 grid gap-6 md:grid-cols-[minmax(240px,0.85fr)_1.15fr]">
               <form
                 onSubmit={(event) => void submitComment(event)}
-                className="mt-4 grid gap-3"
+                className="grid gap-3"
               >
                 <label htmlFor={`${playerNameId}-comment`} className="sr-only">
                   Display name
@@ -1354,12 +1623,13 @@ export function Name100Game({
                   />
                 ) : null}
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs text-muted-foreground">
+                  <span className="font-mono text-xs text-muted-foreground">
                     {commentMessage.length}/280
                   </span>
                   <Button
                     type="submit"
                     size="sm"
+                    className="rounded-full font-mono text-xs uppercase tracking-wider"
                     disabled={
                       !commentMessage.trim() ||
                       !communitySubmissionConfigured ||
@@ -1371,7 +1641,7 @@ export function Name100Game({
                   </Button>
                 </div>
                 <p
-                  className="min-h-5 text-sm text-muted-foreground"
+                  className="min-h-4 text-xs text-muted-foreground"
                   aria-live="polite"
                 >
                   {commentSubmitStatus ||
@@ -1380,39 +1650,39 @@ export function Name100Game({
                       : '')}
                 </p>
               </form>
-            </div>
 
-            <div className="divide-y divide-border">
-              {communityStatus === 'ready' &&
-              community.comments.length === 0 ? (
-                <p className="py-8 text-center text-sm text-muted-foreground">
-                  No notes yet.
-                </p>
-              ) : null}
-              {community.comments.map((comment) => (
-                <article key={comment.id} className="py-4 first:pt-0">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-bold text-foreground">
-                      {comment.displayName}
-                      {comment.score !== null ? (
-                        <span className="ml-2 text-xs font-semibold text-primary">
-                          Score {comment.score}
-                        </span>
-                      ) : null}
-                    </p>
-                    <time className="text-xs text-muted-foreground">
-                      {new Date(comment.createdAt).toLocaleDateString()}
-                    </time>
-                  </div>
-                  <p className="mt-1 break-words text-sm leading-6 text-muted-foreground">
-                    {comment.message}
+              <div className="divide-y divide-border/60">
+                {communityStatus === 'ready' &&
+                community.comments.length === 0 ? (
+                  <p className="py-6 text-center text-sm text-muted-foreground">
+                    No notes yet.
                   </p>
-                </article>
-              ))}
+                ) : null}
+                {community.comments.map((comment) => (
+                  <article key={comment.id} className="py-3.5 first:pt-0">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <p className="font-semibold text-foreground">
+                        {comment.displayName}
+                        {comment.score !== null ? (
+                          <span className="ml-2 font-mono text-xs text-primary">
+                            Score {comment.score}
+                          </span>
+                        ) : null}
+                      </p>
+                      <time className="font-mono text-[0.7rem] text-muted-foreground">
+                        {new Date(comment.createdAt).toLocaleDateString()}
+                      </time>
+                    </div>
+                    <p className="mt-1 break-words text-sm leading-6 text-muted-foreground">
+                      {comment.message}
+                    </p>
+                  </article>
+                ))}
+              </div>
             </div>
           </div>
-        </section>
-      </>
+        </div>
+      </section>
 
       <AlertDialog
         open={isEndConfirmOpen && !gameState.isGameOver}
@@ -1457,6 +1727,13 @@ export function Name100Game({
   );
 }
 
+function getModeDisplayLabel(gameId: string) {
+  if (gameId === 'men') return 'Name 100 Men';
+  if (gameId.startsWith('daily:')) return 'Daily 30 Challenge';
+  if (gameId.startsWith('category:')) return 'Category Challenge';
+  return 'Name 100 Women';
+}
+
 function getChallengeTitle(gameId: string) {
   if (gameId === 'men') return 'the Name 100 Men Challenge';
   if (gameId.startsWith('daily:')) return "today's Name 100 Daily Challenge";
@@ -1492,6 +1769,13 @@ function formatElapsedSeconds(totalSeconds: number) {
   const seconds = (totalSeconds % 60).toString().padStart(2, '0');
 
   return `${minutes}:${seconds}`;
+}
+
+function getInitials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] ?? ''}${parts.at(-1)?.[0] ?? ''}`.toUpperCase();
 }
 
 function getMissedAnswerGroups(missedAnswers: Answer[]) {

@@ -7,38 +7,38 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #faf9fd;
-  --foreground: #1c1530;
-  --card: #ffffff;
-  --card-foreground: #1c1530;
-  --popover: #ffffff;
-  --popover-foreground: #1c1530;
-  --primary: #7c3aed;
-  --primary-foreground: #ffffff;
-  --secondary: #f2eff9;
-  --secondary-foreground: #1c1530;
-  --muted: #f2eff9;
-  --muted-foreground: #8b849e;
-  --accent: #f0e9ff;
-  --accent-foreground: #1c1530;
-  --destructive: oklch(0.58 0.22 27);
-  --border: #e7e2f2;
-  --input: #e7e2f2;
-  --ring: #7c3aed;
-  --chart-1: #e11d78;
-  --chart-2: #7c3aed;
-  --chart-3: #059669;
-  --chart-4: #0284c7;
-  --chart-5: #d97706;
-  --radius: 0.625rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #1c1530;
-  --sidebar-primary: #7c3aed;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f0e9ff;
-  --sidebar-accent-foreground: #1c1530;
-  --sidebar-border: #e7e2f2;
-  --sidebar-ring: #7c3aed;
+  --background: #14110b;
+  --foreground: #efe7d6;
+  --card: #1b170f;
+  --card-foreground: #efe7d6;
+  --popover: #1b170f;
+  --popover-foreground: #efe7d6;
+  --primary: #e0683b;
+  --primary-foreground: #14110b;
+  --secondary: #231d13;
+  --secondary-foreground: #efe7d6;
+  --muted: #211b12;
+  --muted-foreground: #a59b88;
+  --accent: #2a2217;
+  --accent-foreground: #efe7d6;
+  --destructive: oklch(0.62 0.21 27);
+  --border: rgba(239, 231, 214, 0.14);
+  --input: rgba(239, 231, 214, 0.18);
+  --ring: #e0683b;
+  --chart-1: #e0683b;
+  --chart-2: #d4a373;
+  --chart-3: #34d399;
+  --chart-4: #38bdf8;
+  --chart-5: #f59e0b;
+  --radius: 0.75rem;
+  --sidebar: #1b170f;
+  --sidebar-foreground: #efe7d6;
+  --sidebar-primary: #e0683b;
+  --sidebar-primary-foreground: #14110b;
+  --sidebar-accent: #2a2217;
+  --sidebar-accent-foreground: #efe7d6;
+  --sidebar-border: rgba(239, 231, 214, 0.14);
+  --sidebar-ring: #e0683b;
 }
 
 .dark {
@@ -77,7 +77,12 @@
 
 @theme inline {
   --font-brand: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-editorial: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-mono-editorial:
+    "Spline Sans Mono", ui-monospace, SFMono-Regular, monospace;
   --font-sans: var(--font-brand);
+  --font-serif: var(--font-editorial);
+  --font-mono: var(--font-mono-editorial);
   --font-custom: var(--font-brand);
   --border-width: 1px;
   --color-sidebar-ring: var(--sidebar-ring);
@@ -165,6 +170,11 @@
     @apply antialiased bg-background text-foreground;
     font-family: var(--font-brand);
     font-weight: 400;
+    background-image: radial-gradient(
+      rgba(239, 231, 214, 0.055) 1px,
+      transparent 1px
+    );
+    background-size: 20px 20px;
   }
   html {
     @apply scroll-smooth;

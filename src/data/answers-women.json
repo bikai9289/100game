@@ -3071,7 +3071,7 @@
   {
     "id": "oprah-winfrey",
     "name": "Oprah Winfrey",
-    "aliases": [],
+    "aliases": ["Oprah"],
     "category": "business",
     "hint": "Business, media, fashion, or entrepreneurship figure"
   },

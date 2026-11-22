@@ -12,7 +12,8 @@ import type { auth } from './auth';
  * https://www.better-auth.com/docs/integrations/tanstack
  */
 export const authClient = createAuthClient({
-  baseURL: getBaseUrl(),
+  baseURL:
+    typeof window !== 'undefined' ? window.location.origin : getBaseUrl(),
   plugins: [
     // https://www.better-auth.com/docs/plugins/admin#add-the-client-plugin
     adminClient(),

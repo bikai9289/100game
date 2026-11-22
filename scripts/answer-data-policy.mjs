@@ -350,9 +350,13 @@ export function normalizeAnswerText(value) {
     .trim();
 }
 
+const allowedSingleWordAliases = new Set(['oprah']);
+
 export function isSafeAnswerAlias(value) {
+  const normalized = normalizeAnswerText(value);
   return (
-    normalizeAnswerText(value).includes(' ') ||
+    normalized.includes(' ') ||
+    allowedSingleWordAliases.has(normalized) ||
     /^[\p{Script=Han}]{2,}$/u.test(value)
   );
 }
