@@ -21,7 +21,8 @@ describe('game homepage source', () => {
     const route = readFileSync('src/routes/index.tsx', 'utf8');
 
     assert.match(route, /Name 100 Women/);
-    assert.match(route, /Free Game/);
+    assert.match(route, /Name 100 Women Challenge/);
+    assert.match(route, /Free 12-Minute Game/);
     assert.match(route, /name 100 famous women/i);
   });
 

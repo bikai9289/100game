@@ -39,9 +39,9 @@ export const websiteConfig: WebsiteConfig = {
   },
   metadata: {
     name: 'Name100Challenge',
-    title: 'Name 100 Women – Can You Name 100 Famous Women? Free Game',
+    title: 'Name 100 Women Challenge - Free 12-Minute Game',
     description:
-      'Play Name 100 Women online for free. Can you name 100 famous women in 12 minutes? Test your knowledge across actresses, musicians, athletes, scientists, and more.',
+      'Play the Name 100 Women Challenge free online. Can you name 100 famous women in 12 minutes? Actresses, musicians, athletes, scientists and more.',
     images: {
       ogImage: '/og-image.png',
       logoLight: '/logo.png',

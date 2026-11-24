@@ -96,12 +96,23 @@ export function HomePage() {
       <section className="pb-12 pt-2">
         <Container className="px-[18px]">
           <h1 className="sr-only">
-            Name 100 Women – Can You Name 100 Famous Women?
+            Name 100 Women Challenge – Can You Name 100 Famous Women?
           </h1>
           <Name100Game
             answers={womenAnswersData as Answer[]}
             placeholder="Start typing a woman's name..."
           />
+          <div className="mx-auto mt-5 flex max-w-[1180px] flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
+            <span>Stuck on a category?</span>
+            <Link
+              to="/answers"
+              className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-card px-4 py-1.5 font-semibold text-primary transition hover:border-primary hover:bg-primary/10"
+            >
+              <IconListDetails className="size-4" />
+              100 famous women list
+              <IconArrowRight className="size-3.5" />
+            </Link>
+          </div>
         </Container>
       </section>
 
@@ -128,6 +139,21 @@ export function HomePage() {
                 a curated library of more than 500 famous women across 9
                 categories—complete with live portrait cards, unambiguous stage
                 names, and one-letter typo tolerance.
+              </p>
+              <p>
+                The Name 100 Women Challenge started as a simple social prompt:
+                set a timer and see whether you can list one hundred women
+                without looking anything up. It caught on because the result is
+                a single number anyone can compare, and because almost everyone
+                is surprised by how early they slow down. Recognizing a famous
+                face is easy; pulling a full name out of memory under time
+                pressure is a different skill.
+              </p>
+              <p>
+                You do not need an account to play. Type a name, press Enter,
+                and the 12-minute clock starts on your first correct answer.
+                When the round ends you can share your score, compare it with
+                the community, and replay straight away with a fresh board.
               </p>
             </article>
 
@@ -245,6 +271,77 @@ export function HomePage() {
                 </Card>
               ))}
             </div>
+          </div>
+        </Container>
+      </section>
+
+      <section className="border-t border-border/70 py-16">
+        <Container className="px-[18px]">
+          <div className="mx-auto grid max-w-[1180px] gap-10 lg:grid-cols-2">
+            <article className="space-y-4 text-base leading-7 text-muted-foreground">
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+                Score Guide
+              </p>
+              <h2 className="font-serif text-3xl font-normal tracking-tight text-foreground">
+                What is a good Name 100 Women Challenge score?
+              </h2>
+              <p>
+                There is no official ranking, but most rounds follow the same
+                shape. The first twenty or thirty names arrive quickly, usually
+                pop stars, actresses, and a few first ladies or royals. That
+                burst is what everyone has in common, so it does not separate
+                players much.
+              </p>
+              <p>
+                The middle of the round is where scores split. Reaching fifty
+                means you moved past entertainment into at least two or three
+                other lanes, such as sport, science, or politics. Getting past
+                seventy-five usually takes deliberate category switching: tennis
+                players, Olympic gymnasts, Nobel Prize winners, heads of
+                government, novelists, and founders. A full 100 inside twelve
+                minutes is rare and means you kept a steady pace of roughly one
+                name every seven seconds.
+              </p>
+              <p>
+                Treat your first run as a baseline, not a verdict. Most people
+                add ten or more names on a second attempt simply by knowing
+                which categories they skipped.
+              </p>
+            </article>
+
+            <article className="space-y-4 text-base leading-7 text-muted-foreground">
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+                Why It Is Hard
+              </p>
+              <h2 className="font-serif text-3xl font-normal tracking-tight text-foreground">
+                Why naming 100 famous women is harder than it sounds
+              </h2>
+              <p>
+                The challenge tests recall, not recognition. You may know
+                hundreds of women when you see a photo or read a headline, but
+                the timer only rewards names you can produce from memory and
+                spell well enough to match. Under pressure, memory tends to loop
+                back to the same few clusters instead of exploring new ones.
+              </p>
+              <p>
+                Coverage also plays a part. Women in science, business, and
+                history often get less everyday attention than men in the same
+                fields, so those names come to mind more slowly even when you
+                know them. That is part of why the game is worth playing: a
+                round shows you exactly which areas you rarely think about.
+              </p>
+              <p>
+                The fix is practice by category. After a round, open the{' '}
+                <Link
+                  to="/answers"
+                  className="font-semibold text-primary hover:underline"
+                >
+                  100 famous women list
+                </Link>
+                , skim the lanes where you stalled, and replay while those names
+                are still fresh.
+              </p>
+            </article>
           </div>
         </Container>
       </section>

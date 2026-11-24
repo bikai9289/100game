@@ -72,7 +72,7 @@ function MenPage() {
       <section className="border-b border-border/70 pb-12 pt-2">
         <Container className="px-[18px]">
           <h1 className="sr-only">
-            Name 100 Men – Can You Name 100 Famous Men?
+            Name 100 Men Challenge – Can You Name 100 Famous Men?
           </h1>
           <Name100Game
             answers={menAnswers}
@@ -115,6 +115,77 @@ function MenPage() {
               is not a live Wikidata lookup. That keeps the first screen fast,
               works on a phone with the keyboard open, and keeps scoring
               consistent from one replay to the next.
+            </p>
+          </article>
+        </Container>
+      </section>
+
+      <section className="border-b bg-muted/30">
+        <Container className="px-4 py-12 lg:py-16">
+          <article className="mx-auto max-w-3xl space-y-4 text-base leading-7 text-muted-foreground">
+            <h2 className="text-3xl font-bold tracking-normal text-foreground">
+              What Is a Good Name 100 Men Score?
+            </h2>
+            <p>
+              There is no official leaderboard for this format, but most rounds
+              follow a familiar curve. The first stretch is fast: footballers,
+              basketball stars, actors, rappers, and a handful of presidents.
+              Nearly everyone reaches twenty or thirty names this way, so the
+              opening burst says little about how far you will get.
+            </p>
+            <p>
+              Fifty is the first real milestone. It usually means you have left
+              sport and film behind and found at least two more lanes, such as
+              science, history, or business. Seventy-five and above takes
+              deliberate switching between physicists, painters, composers,
+              explorers, philosophers, and founders. Finishing all 100 inside
+              twelve minutes requires a steady rhythm of about one accepted name
+              every seven seconds, with almost no time lost to misspelled or
+              unlisted guesses.
+            </p>
+            <h2 className="pt-4 text-3xl font-bold tracking-normal text-foreground">
+              Why the Men&apos;s Round Still Stalls
+            </h2>
+            <p>
+              Many players expect the men&apos;s version to be easy because
+              famous men dominate textbooks and headlines. In practice the
+              problem is the opposite: memory jumps between the same crowded
+              clusters, and you lose seconds deciding between ten footballers
+              instead of opening a new category. A long list of possible answers
+              does not help if they all come from one place.
+            </p>
+            <p>
+              Spelling is the second trap. Names from history, classical music,
+              and science are often longer and less familiar to type. The
+              matcher forgives a one-letter slip, but a name that is badly
+              misspelled will not count, so it is worth choosing the people you
+              can type cleanly when the clock is running low.
+            </p>
+            <p>
+              Treat your first run as a baseline, not a verdict. Most players
+              add ten or more names on a second attempt simply by knowing which
+              lanes they skipped. Composers, explorers, philosophers, film
+              directors, and Nobel laureates are reliable late-round sources
+              because few people reach them early, and the{' '}
+              <Link
+                to="/men/answers"
+                className="font-semibold text-primary hover:underline"
+              >
+                full famous men answer list
+              </Link>{' '}
+              shows how many accepted names each of those groups holds.
+            </p>
+            <p>
+              A good habit is to play once, note the categories you never
+              touched, and run the round again straight away. Then try the{' '}
+              <Link
+                to="/"
+                className="font-semibold text-primary hover:underline"
+              >
+                Name 100 Women Challenge
+              </Link>{' '}
+              with the same approach and compare which version gave you the
+              higher score.
             </p>
           </article>
         </Container>
