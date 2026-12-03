@@ -2,7 +2,7 @@ import { MoreChallenges } from '@/components/blocks/more-challenges';
 import Container from '@/components/layout/container';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import type { Answer } from '@/lib/gameEngine';
+import { normalizeInput, type Answer } from '@/lib/gameEngine';
 import {
   categoryMeta,
   categoryOrder,
@@ -26,7 +26,7 @@ export function AnswersListPage({
     ? 'Name 100 Women Challenge'
     : 'Name 100 Men Challenge';
 
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = normalizeInput(query);
 
   const groupedAnswers = useMemo(
     () =>
@@ -38,11 +38,11 @@ export function AnswersListPage({
           .filter((answer) => {
             if (!normalizedQuery) return true;
             return (
-              answer.name.toLowerCase().includes(normalizedQuery) ||
+              normalizeInput(answer.name).includes(normalizedQuery) ||
               answer.aliases.some((a) =>
-                a.toLowerCase().includes(normalizedQuery)
+                normalizeInput(a).includes(normalizedQuery)
               ) ||
-              title.toLowerCase().includes(normalizedQuery)
+              normalizeInput(title).includes(normalizedQuery)
             );
           })
           .sort((a, b) => a.name.localeCompare(b.name));
@@ -72,9 +72,10 @@ export function AnswersListPage({
               {isWomen ? '100 Famous Women List' : '100 Famous Men List'}
             </h1>
             <p className="mt-4 text-base leading-7 text-muted-foreground sm:text-lg">
-              Play first, then come back. This page lists the accepted answers
-              and aliases for the {playLabel}. Use it as a study list, not as
-              the first thing you open.
+              Browse all {answers.length} accepted people in the {playLabel},
+              grouped into {categoryOrder.length} categories. The challenge asks
+              for 100 names; this reference list gives you more than 100 to
+              choose from. Play from memory first, then review names you missed.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Link
@@ -132,9 +133,7 @@ export function AnswersListPage({
                   slug={group.slug}
                   title={group.title}
                   intro={
-                    isWomen
-                      ? group.meta.listIntro
-                      : menListIntro(group.slug, group.meta.listIntro)
+                    isWomen ? group.meta.listIntro : menListIntros[group.slug]
                   }
                   answers={group.answers}
                 />
@@ -190,6 +189,36 @@ export function AnswersListPage({
                 </Link>
               )}{' '}
               before starting another full round.
+            </p>
+            <h2 className="font-serif text-3xl font-normal tracking-tight text-foreground">
+              What This List Includes
+            </h2>
+            <p>
+              Each person appears once under a primary category. In the
+              women&apos;s practice modes, some people also qualify for other
+              categories; those overlapping assignments do not create extra
+              points in the main game. The category totals above describe this
+              reference list, not a quota you must meet during a round.
+            </p>
+            <p>
+              Search ignores capitalization, accents, and punctuation, so you
+              can look up a name without typing its accents. An alias is an
+              alternative input for the same person, not another answer. Search
+              results help you find entries; the game&apos;s spelling matcher
+              separately decides whether a submitted guess is accepted.
+            </p>
+            <p>
+              This is the answer library for this site, not an exhaustive list
+              of notable people or a ranking of their achievements. A missing
+              person can be suggested through the game&apos;s feedback form.
+              Read the{' '}
+              <Link
+                to={isWomen ? '/rules' : '/men/rules'}
+                className="font-semibold text-primary hover:underline"
+              >
+                answer and scoring rules
+              </Link>{' '}
+              for duplicate handling, spelling tolerance, and the timer.
             </p>
           </article>
         </Container>
@@ -265,12 +294,23 @@ function getCategoryShortHeading(slug: CategorySlug, isWomen: boolean) {
   return categoryMeta[slug].shortTitle;
 }
 
-function menListIntro(slug: CategorySlug, womenIntro: string) {
-  if (slug === 'actresses') {
-    return 'Actors are the first burst for most players and still hide names you already know. After current stars, move to classic cinema, television, international film, and directors who also act. First and last names are safest.';
-  }
-  return womenIntro
-    .replaceAll('women', 'men')
-    .replaceAll('female', 'male')
-    .replaceAll('actresses', 'actors');
-}
+const menListIntros: Record<CategorySlug, string> = {
+  actresses:
+    'Review actors by film, television series, or era. Tom Hanks and Denzel Washington are accepted examples. Use full names rather than a character name or an unlisted surname.',
+  musicians:
+    'Move between pop, rock, hip-hop, jazz, and classical music. This group includes singers, instrumentalists, and composers. Michael Jackson and Bob Dylan are examples; band names are not substitutes for individual people.',
+  athletes:
+    'Use a different sport when your current list slows down: basketball, football, tennis, swimming, and athletics provide separate prompts. Michael Jordan and LeBron James are accepted entries.',
+  scientists:
+    'Think by field: physics, mathematics, biology, engineering, and computing. Albert Einstein, Isaac Newton, and Charles Darwin are examples. Remember the person rather than the name of a discovery.',
+  politicians:
+    'Work country by country and include historical leaders as well as modern public figures. Barack Obama and George Washington are examples. This category is an answer grouping, not a list of current officeholders.',
+  historical:
+    'Use eras and cultural movements to recall writers, artists, rulers, and other historical figures. William Shakespeare and Leonardo da Vinci are examples. Some artists appear here rather than under Writers & More.',
+  business:
+    'Think of founders and entrepreneurs associated with products or companies you know. Steve Jobs and Bill Gates are accepted examples. Enter the person, not the company or brand name.',
+  activists:
+    'Review civil rights, education, reform, and public advocacy. Frederick Douglass and W. E. B. Du Bois are examples. Use the displayed name or listed alias when initials or punctuation make spelling uncertain.',
+  other:
+    'Explore writers, broadcasters, creators, and cultural figures outside the other primary groups. Stephen King and Stan Lee are examples. Some writers are grouped under Historical Figures, so check both sections.',
+};

@@ -155,6 +155,17 @@ export function HomePage() {
                 When the round ends you can share your score, compare it with
                 the community, and replay straight away with a fresh board.
               </p>
+              <p>
+                Looking for accepted names? Browse the{' '}
+                <Link
+                  to="/answers"
+                  className="font-semibold text-primary hover:underline"
+                >
+                  100 famous women list
+                </Link>{' '}
+                by category, with spelling variants and aliases. Play from
+                memory first, then use the list to review missed names.
+              </p>
             </article>
 
             <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xl">

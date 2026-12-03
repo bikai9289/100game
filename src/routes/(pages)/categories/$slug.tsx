@@ -103,18 +103,65 @@ function CategoryPage() {
               full 12-minute game.
             </p>
             <p>{meta.practiceTips}</p>
+            <h2 className="pt-4 text-3xl font-bold tracking-normal text-foreground">
+              Accepted {meta.title} Answers
+            </h2>
             <p>
-              Category pages are useful because memory works better in clusters.
-              If you build a strong list of names in each group, the classic
-              challenge becomes less chaotic. You can rotate from entertainment
-              to science, then to politics, sports, history, business, and
-              activism instead of waiting for random names to surface.
+              This round currently accepts {answers.length} unique people. The
+              target is 30 names in five minutes. Entries can belong to more
+              than one practice category, but the same person earns only one
+              point in a round. The examples below come from this
+              category&apos;s actual answer list.
+            </p>
+            <p>{meta.listIntro}</p>
+            <details>
+              <summary className="cursor-pointer font-semibold text-primary">
+                Show six accepted examples (spoilers)
+              </summary>
+              <ul className="mt-3 list-disc space-y-2 pl-5">
+                {answers.slice(0, 6).map((answer) => (
+                  <li key={answer.id}>
+                    <strong className="text-foreground">{answer.name}</strong>
+                    {answer.hint ? ` — ${answer.hint}` : ''}
+                    {answer.aliases.length > 0
+                      ? `; accepted aliases: ${answer.aliases.join(', ')}`
+                      : ''}
+                  </li>
+                ))}
+              </ul>
+            </details>
+            <p>
+              To review more names, open the{' '}
+              <Link
+                to="/answers"
+                hash={slug}
+                className="font-semibold text-primary hover:underline"
+              >
+                {meta.title.toLowerCase()} section of the answer list
+              </Link>
+              . The list groups each person under a primary category, so a
+              person eligible in several practice modes may appear in another
+              section. A name outside this round&apos;s list will not score,
+              even if it is accepted in the full game.
+            </p>
+            <p>
+              Use full names when possible. Capitalization and accents do not
+              matter, and listed aliases work. Some single-character typos can
+              match a unique entry, but short inputs require exact spelling.
+              Repeating a person or one of their aliases adds no extra point.
             </p>
             <p>
               A good practice routine is simple: play this category once, review
-              the missed examples at the end, then immediately play again. After
-              two or three rounds, move back to the main challenge and use this
-              category as one of your first scoring lanes.
+              the examples and answer list, then try again without looking.
+              Compare your own attempts rather than an unverified average.
+              Return to the{' '}
+              <Link
+                to="/"
+                className="font-semibold text-primary hover:underline"
+              >
+                full Name 100 Women Challenge
+              </Link>{' '}
+              when you want to combine this category with the other fields.
             </p>
           </article>
         </Container>

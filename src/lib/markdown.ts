@@ -16,8 +16,8 @@ export type MarkdownResult = {
  * heading IDs, and autolink headings.
  * https://tanstack.dev/start/latest/docs/framework/react/guide/rendering-markdown
  */
-export async function renderMarkdown(content: string): Promise<MarkdownResult> {
-  const result = await unified()
+export function renderMarkdown(content: string): MarkdownResult {
+  const result = unified()
     .use(remarkParse) // Parse markdown
     .use(remarkGfm) // Support GitHub Flavored Markdown
     .use(remarkRehype, { allowDangerousHtml: true }) // Convert to HTML AST
@@ -28,7 +28,7 @@ export async function renderMarkdown(content: string): Promise<MarkdownResult> {
       properties: { className: ['anchor'] },
     })
     .use(rehypeStringify)
-    .process(content);
+    .processSync(content);
 
   return { markup: String(result) };
 }

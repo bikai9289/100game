@@ -4,7 +4,7 @@ export const homeFaqs: FaqItem[] = [
   {
     question: 'What counts as a valid answer?',
     answer:
-      'A valid answer is a woman in the curated answer library, covering entertainment, science, sports, politics, business, activism, and history. First and last names are safest; unambiguous stage names and aliases also work. The game matches your input locally and allows a one-letter spelling slip.',
+      'A valid answer is a woman in the curated answer library, covering entertainment, science, sports, politics, business, activism, and history. First and last names are safest; listed stage names and aliases also work. A one-character typo can count when both normalized inputs have at least five characters and identify only one person.',
   },
   {
     question: 'How is the score calculated?',
@@ -71,7 +71,7 @@ export const homeHowToSteps = [
   },
   {
     title: 'Aliases and near-misses can count',
-    body: 'Unambiguous stage names and listed aliases work. A one-letter spelling slip can still match the intended person.',
+    body: 'Listed stage names and aliases work. A one-character typo can count for a unique match when both normalized inputs have at least five characters; shorter inputs need an exact match.',
   },
   {
     title: 'Progress stays in this browser',

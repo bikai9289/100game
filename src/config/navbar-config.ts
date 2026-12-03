@@ -8,6 +8,6 @@ export function getNavbarLinks(): MenuItemConfig[] {
     { title: 'Categories', href: Routes.Categories, external: false },
     { title: 'Timer', href: Routes.Timer, external: false },
     { title: 'Men', href: Routes.Men, external: false },
-    { title: 'Answers', href: Routes.Answers, external: false },
+    { title: 'Women’s Answers', href: Routes.Answers, external: false },
   ];
 }

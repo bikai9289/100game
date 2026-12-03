@@ -102,19 +102,19 @@ function MenPage() {
               run here never overwrites the women&apos;s game.
             </p>
             <p>
-              The men&apos;s challenge is the larger search family in this
-              genre. People look for a free quiz they can finish in one sitting
-              and share a score. Twelve minutes is long enough to leave
-              celebrity names and reach inventors, athletes, writers, and
-              political leaders. That mix is what makes a high score feel
-              earned.
+              You have one goal: enter 100 different accepted names before
+              twelve minutes run out. You can use living people and historical
+              figures. A person does not need to be an actor or athlete to
+              count: writers, researchers, artists, public leaders, and
+              campaigners are included too. The full list contains{' '}
+              {menAnswers.length} people, so there are many routes to 100.
             </p>
             <p>
               Answers are checked locally against more than 500 famous men. The
-              matcher accepts listed aliases and a one-letter spelling slip. It
-              is not a live Wikidata lookup. That keeps the first screen fast,
-              works on a phone with the keyboard open, and keeps scoring
-              consistent from one replay to the next.
+              matcher accepts listed aliases and some one-letter spelling slips.
+              A near-match must identify only one person, and short inputs need
+              an exact match. A real famous person can still be absent from this
+              list; a rejected guess is not a judgment about their achievements.
             </p>
           </article>
         </Container>
@@ -127,46 +127,45 @@ function MenPage() {
               What Is a Good Name 100 Men Score?
             </h2>
             <p>
-              There is no official leaderboard for this format, but most rounds
-              follow a familiar curve. The first stretch is fast: footballers,
-              basketball stars, actors, rappers, and a handful of presidents.
-              Nearly everyone reaches twenty or thirty names this way, so the
-              opening burst says little about how far you will get.
+              Use your first completed round as a personal baseline. A score
+              measures how many listed names you recalled and typed in this
+              round; it is not an intelligence test. We do not have a verified
+              population average or percentile chart, so there is no basis for
+              calling 30, 50, or 75 an above-average result.
             </p>
             <p>
-              Fifty is the first real milestone. It usually means you have left
-              sport and film behind and found at least two more lanes, such as
-              science, history, or business. Seventy-five and above takes
-              deliberate switching between physicists, painters, composers,
-              explorers, philosophers, and founders. Finishing all 100 inside
-              twelve minutes requires a steady rhythm of about one accepted name
-              every seven seconds, with almost no time lost to misspelled or
-              unlisted guesses.
+              Finishing 100 in twelve minutes means averaging one accepted
+              answer every 7.2 seconds. That includes time spent thinking,
+              correcting spelling, and switching categories. Instead of chasing
+              a supposed average, compare two rounds played under the same
+              conditions: either both from memory or both after studying. Keep
+              your own target, such as remembering five scientists you missed
+              last time.
             </p>
             <h2 className="pt-4 text-3xl font-bold tracking-normal text-foreground">
               Why the Men&apos;s Round Still Stalls
             </h2>
             <p>
-              Many players expect the men&apos;s version to be easy because
-              famous men dominate textbooks and headlines. In practice the
-              problem is the opposite: memory jumps between the same crowded
-              clusters, and you lose seconds deciding between ten footballers
-              instead of opening a new category. A long list of possible answers
-              does not help if they all come from one place.
+              If you keep revisiting the same actors or footballers, change the
+              question you are asking yourself. Try a field of science, an
+              author whose books you have read, or a country&apos;s historical
+              leaders. These prompts give you a new place to look without
+              needing to restart the game. You can enter names in any order;
+              there is no required quota for each category.
             </p>
             <p>
               Spelling is the second trap. Names from history, classical music,
               and science are often longer and less familiar to type. The
-              matcher forgives a one-letter slip, but a name that is badly
-              misspelled will not count, so it is worth choosing the people you
-              can type cleanly when the clock is running low.
+              matcher can forgive one inserted, deleted, or substituted
+              character when both normalized inputs have at least five
+              characters and the match is unique. Swapping two letters is not
+              necessarily one edit. If a guess fails, try the full name rather
+              than repeating an uncertain surname while the clock continues.
             </p>
             <p>
-              Treat your first run as a baseline, not a verdict. Most players
-              add ten or more names on a second attempt simply by knowing which
-              lanes they skipped. Composers, explorers, philosophers, film
-              directors, and Nobel laureates are reliable late-round sources
-              because few people reach them early, and the{' '}
+              After the round, choose one group to review. Composers, explorers,
+              philosophers, film directors, and Nobel laureates can provide new
+              recall prompts. The{' '}
               <Link
                 to="/men/answers"
                 className="font-semibold text-primary hover:underline"
@@ -186,6 +185,62 @@ function MenPage() {
               </Link>{' '}
               with the same approach and compare which version gave you the
               higher score.
+            </p>
+          </article>
+        </Container>
+      </section>
+
+      <section className="border-b bg-background">
+        <Container className="px-4 py-12 lg:py-16">
+          <article className="mx-auto max-w-3xl space-y-4 text-base leading-7 text-muted-foreground">
+            <h2 className="text-3xl font-bold tracking-normal text-foreground">
+              Answer Examples and Scoring Rules
+            </h2>
+            <p>
+              Spoilers ahead: Albert Einstein, Tom Hanks, Michael Jordan,
+              William Shakespeare, and Steve Jobs are accepted examples from
+              different categories. You earn one point for each unique person,
+              regardless of their category. Entering the same person through a
+              different spelling or alias still counts only once.
+            </p>
+            <p>
+              Capitalization, accents, and punctuation are normalized. For
+              example, ALBERT EINSTEIN matches Albert Einstein. A surname alone
+              is not automatically accepted: it must be a listed, unambiguous
+              input. Blank guesses and rejected names add no points and do not
+              subtract from your score.
+            </p>
+            <p>
+              The clock begins with your first accepted answer. Before that, you
+              can read the instructions without using your twelve minutes. Once
+              started, the clock keeps running when you switch tabs or refresh.
+              Returning to the page restores the saved round when browser
+              storage is available; refreshing does not grant more time.
+            </p>
+            <p>
+              For a fair comparison with friends, agree on the same conditions:
+              no answer list during play, the same time limit, and one person
+              typing. If you are studying together, make it a practice round and
+              use the list openly. When a real person is missing, use the
+              missing-answer feedback form after checking spelling. Sending
+              feedback does not add a point to the current round.
+            </p>
+            <p>
+              Review the{' '}
+              <Link
+                to="/men/answers"
+                className="font-semibold text-primary hover:underline"
+              >
+                accepted men&apos;s answers and aliases
+              </Link>{' '}
+              after playing, or read the{' '}
+              <Link
+                to="/men/rules"
+                className="font-semibold text-primary hover:underline"
+              >
+                complete scoring rules
+              </Link>{' '}
+              before your next attempt.
             </p>
           </article>
         </Container>
