@@ -17,6 +17,7 @@ export const Route = createFileRoute('/(legals)/terms')({
     return seo('/terms', {
       title: `${p.title} | ${websiteConfig.metadata?.name}`,
       description: p.description,
+      noindex: true,
     });
   },
   component: TermsPage,

@@ -27,6 +27,8 @@ export function seo(
     keywords?: string;
     image?: string;
     type?: 'website' | 'article';
+    /** Emit `robots: noindex, follow` for thin/utility pages. */
+    noindex?: boolean;
   }
 ) {
   const url = getCanonicalUrl(path);
@@ -47,8 +49,18 @@ export function seo(
       ]
     : [];
 
+  const { noindex, ...metaOptions } = options;
+
   return {
-    meta: metadata({ ...options, url, image, type: options.type ?? 'website' }),
+    meta: [
+      ...metadata({
+        ...metaOptions,
+        url,
+        image,
+        type: options.type ?? 'website',
+      }),
+      ...(noindex ? [{ name: 'robots', content: 'noindex, follow' }] : []),
+    ],
     links: [{ rel: 'canonical', href: url }, ...alternateLinks],
   };
 }

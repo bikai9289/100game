@@ -17,6 +17,7 @@ export const Route = createFileRoute('/(legals)/privacy')({
     return seo('/privacy', {
       title: `${p.title} | ${websiteConfig.metadata?.name}`,
       description: p.description,
+      noindex: true,
     });
   },
   component: PrivacyPage,

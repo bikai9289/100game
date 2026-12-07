@@ -12,6 +12,7 @@ export const Route = createFileRoute('/(pages)/contact')({
       title: 'Contact Name100Challenge',
       description:
         'Contact Name100Challenge about answer corrections, game feedback, privacy, or removal of leaderboard and community wall data.',
+      noindex: true,
     }),
   component: ContactPage,
 });

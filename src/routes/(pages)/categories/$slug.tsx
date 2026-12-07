@@ -29,7 +29,11 @@ export const Route = createFileRoute('/(pages)/categories/$slug')({
     const description = `Practice the Name 100 Women ${loaderData.meta.title.toLowerCase()} category challenge. You have 5 minutes to name 30 famous women from this category.`;
 
     return {
-      ...seo(`/categories/${loaderData.slug}`, { title, description }),
+      ...seo(`/categories/${loaderData.slug}`, {
+        title,
+        description,
+        noindex: true,
+      }),
       scripts: [
         gameJsonLd({
           path: `/categories/${loaderData.slug}`,

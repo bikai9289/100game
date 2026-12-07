@@ -17,6 +17,7 @@ export const Route = createFileRoute('/(legals)/cookie')({
     return seo('/cookie', {
       title: `${p.title} | ${websiteConfig.metadata?.name}`,
       description: p.description,
+      noindex: true,
     });
   },
   component: CookiePage,

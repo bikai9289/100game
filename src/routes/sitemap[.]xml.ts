@@ -31,19 +31,8 @@ export const Route = createFileRoute('/sitemap.xml')({
           { path: '/men/answers', changefreq: 'weekly', priority: '0.7' },
           { path: '/rules', changefreq: 'monthly', priority: '0.7' },
           { path: '/men/rules', changefreq: 'monthly', priority: '0.7' },
-          { path: '/contact', changefreq: 'monthly', priority: '0.5' },
-          { path: '/categories/actresses', changefreq: 'weekly' },
-          { path: '/categories/musicians', changefreq: 'weekly' },
-          { path: '/categories/athletes', changefreq: 'weekly' },
-          { path: '/categories/scientists', changefreq: 'weekly' },
-          { path: '/categories/politicians', changefreq: 'weekly' },
-          { path: '/categories/historical', changefreq: 'weekly' },
-          { path: '/categories/business', changefreq: 'weekly' },
-          { path: '/categories/activists', changefreq: 'weekly' },
-          { path: '/categories/other', changefreq: 'weekly' },
-          { path: '/terms', changefreq: 'monthly' },
-          { path: '/privacy', changefreq: 'monthly' },
-          { path: '/cookie', changefreq: 'monthly' },
+          // Category sub-pages and legal/contact pages are noindex (thin or
+          // utility content) and intentionally excluded from the sitemap.
         ];
 
         const alternates = (path: string) => {

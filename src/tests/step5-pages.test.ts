@@ -68,7 +68,7 @@ describe('step5 internal pages', () => {
     assert.match(answers, /answers-women\.json/);
   });
 
-  it('lists all new URLs in sitemap including category children', () => {
+  it('lists main URLs in sitemap and keeps noindex pages out', () => {
     const sitemap = readFileSync('src/routes/sitemap[.]xml.ts', 'utf8');
 
     for (const path of [
@@ -77,10 +77,24 @@ describe('step5 internal pages', () => {
       '/timer',
       '/men',
       '/answers',
-      ...categorySlugs.map((slug) => `/categories/${slug}`),
     ]) {
       assert.match(sitemap, new RegExp(`path: '${path}'`));
     }
+
+    for (const path of [
+      ...categorySlugs.map((slug) => `/categories/${slug}`),
+      '/terms',
+      '/privacy',
+      '/cookie',
+      '/contact',
+    ]) {
+      assert.doesNotMatch(sitemap, new RegExp(`path: '${path}'`));
+    }
+
+    assert.match(
+      readFileSync('src/routes/(pages)/categories/$slug.tsx', 'utf8'),
+      /noindex: true/
+    );
   });
 
   it('labels the shared daily challenge as UTC', () => {
